@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>BelanjaKu — Manajemen Belanja, Stok & Titipan</title>
+  <link rel="manifest" href="./manifest.json">
   <style>
     /* ==================== RESET & DESIGN TOKENS ==================== */
     *, *::before, *::after {
@@ -3758,6 +3759,15 @@
       renderNitip();
       updateCalcUI();
     });
+  </script>
+  <script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js')
+        .then((reg) => console.log('Service Worker terdaftar:', reg.scope))
+        .catch((err) => console.error('Service Worker gagal:', err));
+    });
+  }
   </script>
 </body>
 </html>
