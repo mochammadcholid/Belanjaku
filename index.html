@@ -1,0 +1,3763 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>BelanjaKu — Manajemen Belanja, Stok & Titipan</title>
+  <style>
+    /* ==================== RESET & DESIGN TOKENS ==================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    :root {
+      --bg-outer: #ece8f3;
+      --bg-app: #fdf6f9;
+      --bg-surface: #ffffff;
+      --bg-surface-soft: #f9eef3;
+      --bg-pill: #f5e4ec;
+      --text-main: #251f30;
+      --text-muted: #787089;
+      --border-soft: rgba(170, 95, 135, 0.14);
+      --accent: #e0528e;
+      --accent-soft: #fce8f2;
+      --accent-text: #b82967;
+      --nav-bg: rgba(255, 255, 255, 0.94);
+      --shadow-card: 0 10px 26px -8px rgba(70, 40, 110, 0.07);
+      --shadow-float: 0 14px 32px -6px rgba(70, 40, 110, 0.16);
+      --font-main: ui-rounded, 'SF Pro Rounded', 'Nunito', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    /* Palet Warna Soft */
+    body.palette-pink {
+      --bg-app: #fdf6f9;
+      --bg-surface-soft: #f9eef3;
+      --bg-pill: #f5e4ec;
+      --accent: #e0528e;
+      --accent-soft: #fce8f2;
+      --accent-text: #b82967;
+    }
+    body.palette-lavender {
+      --bg-app: #f7f4fc;
+      --bg-surface-soft: #f0ebfa;
+      --bg-pill: #e7dff7;
+      --accent: #7c4dff;
+      --accent-soft: #ede7fe;
+      --accent-text: #5928e5;
+    }
+    body.palette-sage {
+      --bg-app: #f4faf7;
+      --bg-surface-soft: #e7f3ed;
+      --bg-pill: #dbebe3;
+      --accent: #18a572;
+      --accent-soft: #dcfce7;
+      --accent-text: #0f7651;
+    }
+    body.palette-sky {
+      --bg-app: #f3f9fe;
+      --bg-surface-soft: #e6f2fc;
+      --bg-pill: #daebf9;
+      --accent: #0ea5e9;
+      --accent-soft: #e0f2fe;
+      --accent-text: #0369a1;
+    }
+    body.palette-peach {
+      --bg-app: #fef7f2;
+      --bg-surface-soft: #faede5;
+      --bg-pill: #f6e2d6;
+      --accent: #f27438;
+      --accent-soft: #ffedd5;
+      --accent-text: #c24914;
+    }
+
+    /* Mode Dark Soft */
+    body.mode-dark {
+      --bg-outer: #0d0b12;
+      --bg-app: #15121e;
+      --bg-surface: #201c2d;
+      --bg-surface-soft: #29243a;
+      --bg-pill: #322c46;
+      --text-main: #f4f1fa;
+      --text-muted: #9f96b3;
+      --border-soft: rgba(255, 255, 255, 0.09);
+      --nav-bg: rgba(32, 28, 45, 0.95);
+      --shadow-card: 0 10px 26px -8px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Jenis Huruf */
+    body.font-rounded { --font-main: ui-rounded, 'SF Pro Rounded', 'Trebuchet MS', system-ui, sans-serif; }
+    body.font-modern { --font-main: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+    body.font-classic { --font-main: Georgia, 'Times New Roman', serif; }
+
+    /* Ukuran Teks */
+    html.size-sm { font-size: 14.5px; }
+    html.size-md { font-size: 16px; }
+    html.size-lg { font-size: 17.5px; }
+
+    /* ==================== SISTEM GAYA IKON DINAMIS ==================== */
+    .app-icon {
+      width: 24px;
+      height: 24px;
+      stroke: currentColor;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+      flex-shrink: 0;
+      transition: stroke-width 0.2s ease, transform 0.2s ease;
+    }
+    .icon-lg { width: 27px; height: 27px; }
+    .icon-sm { width: 18px; height: 18px; }
+    .icon-xs { width: 15px; height: 15px; }
+
+    /* 1. Modern Pastel (Default seperti awal) */
+    body.iconstyle-pastel .app-icon {
+      stroke-width: 2;
+      fill: none;
+    }
+    body.iconstyle-pastel .icon-box {
+      border: none;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+    }
+
+    /* 2. Sketsa Tipis (Hand-drawn line sketch) */
+    body.iconstyle-sketch .app-icon {
+      stroke-width: 1.4;
+      fill: none;
+    }
+    body.iconstyle-sketch .icon-box {
+      background: transparent !important;
+      border: 1.4px dashed currentColor;
+      box-shadow: none;
+    }
+    body.iconstyle-sketch .nav-pill-btn:not(.active) .app-icon {
+      stroke-dasharray: 24 2;
+    }
+
+    /* 3. Tebal & Tegas (Bold Solid / High Contrast) */
+    body.iconstyle-bold .app-icon {
+      stroke-width: 2.65;
+      fill: none;
+    }
+    body.iconstyle-bold .icon-box {
+      border: 2px solid currentColor;
+      box-shadow: 0 5px 14px rgba(0,0,0,0.08);
+    }
+
+    /* 4. Duotone Soft (Isian transparan lembut + garis aksen) */
+    body.iconstyle-duotone .app-icon {
+      stroke-width: 1.9;
+      fill: currentColor;
+      fill-opacity: 0.16;
+    }
+    body.iconstyle-duotone .icon-box {
+      border: 1px solid rgba(120, 112, 137, 0.18);
+    }
+
+    /* Tata Letak Kartu (Full vs Compact) */
+    body.layout-compact .item-card {
+      padding: 11px 14px;
+      border-radius: 20px;
+      gap: 10px;
+    }
+    body.layout-compact .cat-icon-box {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+    }
+    body.layout-compact .item-list {
+      gap: 8px;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      background-color: var(--bg-outer);
+      color: var(--text-main);
+      font-family: var(--font-main);
+      user-select: none;
+    }
+
+    /* ==================== SHELL MOBILE-FIRST ==================== */
+    .app-container {
+      width: 100%;
+      max-width: 460px;
+      height: 100%;
+      margin: 0 auto;
+      background-color: var(--bg-app);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 0 40px rgba(0,0,0,0.07);
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    .scroll-area {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 14px 16px 108px 16px;
+      scrollbar-width: none;
+    }
+    .scroll-area::-webkit-scrollbar { display: none; }
+    .scroll-area.calc-mode {
+      display: flex;
+      flex-direction: column;
+      padding-bottom: 92px;
+      overflow: hidden;
+    }
+
+    .page-view {
+      display: none;
+      animation: fadeSlide 0.24s ease;
+    }
+    .page-view.active { display: block; }
+    .page-view.active.calc-flex {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      height: 100%;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card-surface {
+      background-color: var(--bg-surface);
+      border-radius: 26px;
+      border: 1px solid var(--border-soft);
+      box-shadow: var(--shadow-card);
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.16s ease, background-color 0.25s ease;
+    }
+
+    .btn-tap {
+      cursor: pointer;
+      border: none;
+      outline: none;
+      font-family: inherit;
+      transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.15s ease, background-color 0.2s ease;
+    }
+    .btn-tap:active { transform: scale(0.94); }
+
+    /* ==================== 1. BERANDA: SURFACE PROFIL ==================== */
+    .profile-card {
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+    .profile-blob {
+      position: absolute;
+      right: -28px;
+      top: -28px;
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      opacity: 0.65;
+      pointer-events: none;
+    }
+    .profile-top {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      position: relative;
+      z-index: 1;
+    }
+    .avatar-wrapper {
+      position: relative;
+      width: 66px;
+      height: 66px;
+      flex-shrink: 0;
+    }
+    .avatar-img {
+      width: 66px;
+      height: 66px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: var(--accent-soft);
+      border: 2.5px solid var(--bg-surface);
+      box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+    }
+    .avatar-cam-badge {
+      position: absolute;
+      right: -2px;
+      bottom: -2px;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid var(--bg-surface);
+      box-shadow: 0 3px 8px rgba(0,0,0,0.12);
+    }
+    .profile-info {
+      flex: 1;
+      min-width: 0;
+    }
+    .profile-name-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .profile-name {
+      font-size: 1.15rem;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .edit-name-btn {
+      width: 29px;
+      height: 29px;
+      border-radius: 10px;
+      background: var(--bg-surface-soft);
+      color: var(--accent-text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .profile-bio {
+      font-size: 0.77rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .profile-share-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 14px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-soft);
+      color: var(--accent-text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(70, 40, 110, 0.06);
+    }
+
+    /* 2 Kotak Ringkasan Singkat di bawah Profil */
+    .profile-alerts {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 14px;
+      position: relative;
+      z-index: 1;
+    }
+    .alert-box {
+      background: var(--bg-surface-soft);
+      border-radius: 20px;
+      padding: 11px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border: 1px solid var(--border-soft);
+    }
+    .alert-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .alert-icon.shop {
+      background: #fce7f3;
+      color: #db2777;
+    }
+    .alert-icon.stock {
+      background: #fef3c7;
+      color: #d97706;
+    }
+    .alert-text {
+      min-width: 0;
+      flex: 1;
+    }
+    .alert-label {
+      font-size: 0.67rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+    .alert-value {
+      font-size: 0.9rem;
+      font-weight: 800;
+      margin-top: 1px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* ==================== SUB-TABS & KONTROL FILTER/SORT ==================== */
+    .sub-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: var(--bg-pill);
+      padding: 5px;
+      border-radius: 999px;
+      gap: 4px;
+      margin-bottom: 12px;
+    }
+    .sub-tab-btn {
+      padding: 10px 8px;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .sub-tab-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+    }
+
+    .filter-sort-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .chip-row {
+      flex: 1;
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding: 2px 0;
+      scrollbar-width: none;
+    }
+    .chip-row::-webkit-scrollbar { display: none; }
+    .chip-btn {
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: var(--bg-pill);
+      color: var(--text-muted);
+      font-size: 0.76rem;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .chip-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+    }
+    .sort-pill-btn {
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-soft);
+      color: var(--accent-text);
+      font-size: 0.75rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(70, 40, 110, 0.05);
+    }
+
+    /* ==================== DAFTAR KARTU BELANJA, STOK & AGENDA ==================== */
+    .item-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .item-card {
+      padding: 15px 16px;
+      display: flex;
+      align-items: center;
+      gap: 13px;
+    }
+    .item-card.checked-item { opacity: 0.62; }
+    .card-pastel-blob {
+      position: absolute;
+      right: -20px;
+      bottom: -24px;
+      width: 112px;
+      height: 112px;
+      border-radius: 50%;
+      opacity: 0.34;
+      pointer-events: none;
+    }
+    .cat-icon-box {
+      width: 50px;
+      height: 50px;
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      position: relative;
+      z-index: 1;
+    }
+    .item-body {
+      flex: 1;
+      min-width: 0;
+      position: relative;
+      z-index: 1;
+    }
+    .item-title {
+      font-size: 0.96rem;
+      font-weight: 800;
+      line-height: 1.25;
+      word-break: break-word;
+    }
+    .item-title.strike {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .soft-badge {
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 800;
+    }
+    .muted-badge {
+      background: var(--bg-surface-soft);
+      color: var(--text-muted);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    .card-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      position: relative;
+      z-index: 1;
+      flex-shrink: 0;
+    }
+    .check-square-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      border: 2px solid var(--accent-soft);
+      background: var(--bg-surface-soft);
+      color: var(--accent-text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .check-square-btn.done {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+    .action-mini-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      background: var(--bg-surface-soft);
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .action-mini-btn.del:hover {
+      color: #e11d48;
+      background: rgba(225, 29, 72, 0.12);
+    }
+
+    /* Kontrol Stok (- / +) */
+    .qty-stepper {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--bg-surface-soft);
+      padding: 4px;
+      border-radius: 16px;
+      border: 1px solid var(--border-soft);
+    }
+    .step-btn {
+      width: 33px;
+      height: 33px;
+      border-radius: 12px;
+      background: var(--bg-surface);
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+    }
+    .step-btn.plus {
+      background: var(--accent);
+      color: #fff;
+    }
+    .step-val {
+      min-width: 24px;
+      text-align: center;
+      font-size: 0.9rem;
+      font-weight: 800;
+    }
+
+    /* Agenda Terstruktur */
+    .agenda-card {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .agenda-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      position: relative;
+      z-index: 1;
+    }
+    .agenda-title-group {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+      flex: 1;
+    }
+    .agenda-checklist {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      position: relative;
+      z-index: 1;
+    }
+    .agenda-subitem {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--bg-surface-soft);
+      padding: 9px 12px;
+      border-radius: 15px;
+      border: 1px solid var(--border-soft);
+    }
+    .agenda-sub-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+    .mini-check {
+      width: 23px;
+      height: 23px;
+      border-radius: 8px;
+      border: 2px solid var(--accent);
+      background: var(--bg-surface);
+      color: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .mini-check.checked {
+      background: var(--accent);
+      color: #fff;
+    }
+    .move-shop-btn {
+      padding: 8px 11px;
+      border-radius: 14px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.73rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    /* ==================== TOMBOL TAMBAH MELAYANG BUNGA ==================== */
+    .fab-flower {
+      position: absolute;
+      right: 18px;
+      bottom: 88px;
+      width: 62px;
+      height: 62px;
+      z-index: 25;
+      background: transparent;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.2));
+    }
+    .fab-flower svg.flower-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      fill: var(--accent);
+    }
+    .fab-flower .plus-icon {
+      position: relative;
+      z-index: 2;
+      width: 26px;
+      height: 26px;
+      stroke: #ffffff;
+    }
+
+    /* ==================== 2. KALKULATOR LAYAR PENUH ==================== */
+    .calc-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .calc-screen {
+      padding: 16px 18px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 150px;
+      flex-shrink: 0;
+    }
+    .calc-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .calc-send-btn {
+      padding: 7px 13px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      font-size: 0.74rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .calc-expr {
+      text-align: right;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      min-height: 22px;
+      word-break: break-all;
+      margin-top: 8px;
+    }
+    .calc-result {
+      text-align: right;
+      font-size: 2.6rem;
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .calc-keypad {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-template-rows: repeat(5, 1fr);
+      gap: 10px;
+      min-height: 290px;
+    }
+    .key-btn {
+      border-radius: 22px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-soft);
+      box-shadow: var(--shadow-card);
+      color: var(--text-main);
+      font-size: 1.45rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .key-btn.op {
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      font-size: 1.55rem;
+    }
+    .key-btn.clear {
+      color: #e11d48;
+      background: rgba(225, 29, 72, 0.08);
+    }
+    .key-btn.eq {
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 1.75rem;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+    }
+
+    /* ==================== 3. TITIPAN & PRIBADI ==================== */
+    .nitip-summary-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .nitip-sum-card {
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .nitip-person-card {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .person-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .person-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+    .initial-avatar {
+      width: 46px;
+      height: 46px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .status-pill-btn {
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 800;
+    }
+    .status-pill-btn.lunas {
+      background: #dcfce7;
+      color: #15803d;
+    }
+    .status-pill-btn.belum {
+      background: #fef3c7;
+      color: #b45309;
+    }
+    .titipan-item-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg-surface-soft);
+      padding: 9px 12px;
+      border-radius: 14px;
+      font-size: 0.82rem;
+      gap: 8px;
+    }
+    .add-subitem-btn {
+      width: 100%;
+      padding: 10px;
+      border-radius: 15px;
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      font-size: 0.78rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    /* ==================== 4. GRAFIK & STATISTIK ==================== */
+    .chart-card {
+      padding: 18px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .donut-wrap {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .donut-box {
+      position: relative;
+      width: 124px;
+      height: 124px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .donut-center {
+      position: absolute;
+      inset: 22px;
+      border-radius: 50%;
+      background: var(--bg-surface);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 4px;
+    }
+    .legend-list {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }
+    .legend-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 0.76rem;
+    }
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .bar-track {
+      width: 100%;
+      height: 11px;
+      border-radius: 999px;
+      background: var(--bg-surface-soft);
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* ==================== 5. PENGATURAN ==================== */
+    .settings-group {
+      padding: 18px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .settings-title-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .settings-icon-wrap {
+      width: 44px;
+      height: 44px;
+      border-radius: 15px;
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .opt-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .opt-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .opt-grid-5 {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+    .choice-tile {
+      padding: 10px 8px;
+      border-radius: 16px;
+      background: var(--bg-surface-soft);
+      border: 1.8px solid transparent;
+      color: var(--text-main);
+      font-size: 0.76rem;
+      font-weight: 800;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .choice-tile.selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent-text);
+    }
+    .swatch-circle {
+      width: 25px;
+      height: 25px;
+      border-radius: 50%;
+      border: 2px solid #fff;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.14);
+    }
+    .custom-input-panel {
+      background: var(--bg-surface-soft);
+      padding: 12px;
+      border-radius: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      border: 1px solid var(--border-soft);
+    }
+    .soft-input, .soft-textarea {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 15px;
+      border: 1.5px solid var(--border-soft);
+      background: var(--bg-surface);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      outline: none;
+    }
+    .soft-input:focus, .soft-textarea:focus { border-color: var(--accent); }
+
+    /* ==================== CAPSULE BOTTOM NAV ==================== */
+    .bottom-nav-capsule {
+      position: absolute;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 28px);
+      max-width: 420px;
+      background: var(--nav-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-soft);
+      border-radius: 999px;
+      padding: 7px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: var(--shadow-float);
+      z-index: 30;
+    }
+    .nav-pill-btn {
+      height: 46px;
+      padding: 0 13px;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      font-size: 0.79rem;
+      font-weight: 800;
+    }
+    .nav-pill-btn .nav-text { display: none; }
+    .nav-pill-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      padding: 0 17px;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.14);
+    }
+    .nav-pill-btn.active .nav-text { display: inline; }
+
+    /* ==================== MODAL BOTTOM-SHEET KUSTOM LEMBUT ==================== */
+    .modal-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(20, 15, 30, 0.42);
+      backdrop-filter: blur(4px);
+      z-index: 50;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px;
+    }
+    .modal-overlay.open {
+      display: flex;
+      animation: fadeBg 0.2s ease;
+    }
+    @keyframes fadeBg {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    .modal-sheet {
+      width: 100%;
+      max-width: 430px;
+      background: var(--bg-surface);
+      border-radius: 28px;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.22);
+      border: 1px solid var(--border-soft);
+      max-height: 88dvh;
+      overflow-y: auto;
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+      animation: sheetUp 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .modal-sheet.open { display: flex; }
+    @keyframes sheetUp {
+      from { transform: translateY(30px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .modal-head h3 {
+      font-size: 1.04rem;
+      font-weight: 800;
+    }
+    .close-circle-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--bg-surface-soft);
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .field-label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+    .primary-submit-btn {
+      width: 100%;
+      padding: 14px;
+      border-radius: 18px;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 0.9rem;
+      font-weight: 800;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.14);
+    }
+
+    /* Kalender Kustom Lembut */
+    .cal-box {
+      background: var(--bg-surface-soft);
+      border-radius: 20px;
+      padding: 12px;
+      border: 1px solid var(--border-soft);
+    }
+    .cal-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      text-align: center;
+    }
+    .cal-day-name {
+      font-size: 0.68rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      padding-bottom: 4px;
+    }
+    .cal-cell {
+      height: 32px;
+      border-radius: 10px;
+      background: var(--bg-surface);
+      color: var(--text-main);
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .cal-cell.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    /* Share Preview Box */
+    .share-preview-box {
+      background: var(--bg-surface-soft);
+      border: 1px solid var(--border-soft);
+      border-radius: 18px;
+      padding: 13px;
+      font-size: 0.8rem;
+      line-height: 1.5;
+      color: var(--text-main);
+      white-space: pre-wrap;
+      max-height: 210px;
+      overflow-y: auto;
+      user-select: text;
+    }
+
+    /* Toast */
+    .toast-pill {
+      position: absolute;
+      top: 14px;
+      left: 50%;
+      transform: translate(-50%, -20px);
+      background: var(--bg-surface);
+      color: var(--text-main);
+      border: 1px solid var(--border-soft);
+      box-shadow: var(--shadow-float);
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 80;
+      transition: all 0.25s ease;
+    }
+    .toast-pill.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+    .toast-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    /* ==================== PARTIKEL ANIMASI KETUK ==================== */
+    .tap-particle {
+      position: fixed;
+      left: 0;
+      top: 0;
+      pointer-events: none;
+      z-index: 9999;
+      will-change: transform, opacity;
+      animation: tapBurst var(--dur, 0.95s) cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes tapBurst {
+      0% {
+        opacity: 0;
+        transform: translate(calc(var(--x0) - 50%), calc(var(--y0) - 50%)) scale(0.3) rotate(var(--r0, 0deg));
+      }
+      18% {
+        opacity: 1;
+        transform: translate(calc(var(--x1) - 50%), calc(var(--y1) - 50%)) scale(1.05) rotate(var(--r1, 0deg));
+      }
+      100% {
+        opacity: 0;
+        transform: translate(calc(var(--x2) - 50%), calc(var(--y2) - 50%)) scale(0.85) rotate(var(--r2, 15deg));
+      }
+    }
+  </style>
+</head>
+<body class="palette-pink font-rounded iconstyle-pastel">
+
+  <div class="app-container" id="appContainer">
+
+    <!-- Toast Pemberitahuan -->
+    <div id="toast" class="toast-pill">
+      <span class="toast-dot"></span>
+      <span id="toastMsg">Tersimpan</span>
+    </div>
+
+    <!-- ==================== AREA KONTEN UTAMA ==================== -->
+    <main class="scroll-area" id="mainScroll">
+
+      <!-- ==================== 1. BERANDA ==================== -->
+      <section id="view-home" class="page-view active">
+        <!-- Surface Profil Atas -->
+        <div class="card-surface profile-card">
+          <div class="profile-blob"></div>
+          <div class="profile-top">
+            <div class="avatar-wrapper btn-tap" onclick="openProfileSheet()">
+              <img id="profileAvatar" class="avatar-img" src="" alt="Profil">
+              <div class="avatar-cam-badge">
+                <svg class="app-icon icon-xs" viewBox="0 0 24 24">
+                  <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                  <circle cx="12" cy="13" r="4"/>
+                </svg>
+              </div>
+            </div>
+            <div class="profile-info">
+              <div class="profile-name-row btn-tap" onclick="openProfileSheet()">
+                <h1 class="profile-name" id="profileName">Kak Nadia Putri</h1>
+                <span class="edit-name-btn" title="Edit Profil">
+                  <svg class="app-icon icon-xs" viewBox="0 0 24 24">
+                    <path d="M12 20h9"/>
+                    <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>
+                  </svg>
+                </span>
+              </div>
+              <p class="profile-bio" id="profileBio">Stok dapur aman, hati pun tenang 🌿</p>
+            </div>
+            <!-- Tombol Share -->
+            <button class="profile-share-btn btn-tap" onclick="openShareSheet('home')" title="Bagikan Daftar">
+              <svg class="app-icon icon-sm" viewBox="0 0 24 24">
+                <circle cx="18" cy="5" r="3"/>
+                <circle cx="6" cy="12" r="3"/>
+                <circle cx="18" cy="19" r="3"/>
+                <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/>
+                <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+              </svg>
+            </button>
+          </div>
+
+          <!-- 2 Kotak Ringkasan Singkat di bawah Profil -->
+          <div class="profile-alerts">
+            <div class="alert-box btn-tap" onclick="switchSubTab('shop')">
+              <div class="alert-icon icon-box shop">
+                <svg class="app-icon" viewBox="0 0 24 24">
+                  <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/>
+                  <line x1="3" y1="6" x2="21" y2="6"/>
+                  <path d="M16 10a4 4 0 0 1-8 0"/>
+                </svg>
+              </div>
+              <div class="alert-text">
+                <div class="alert-label">Belanjaan</div>
+                <div class="alert-value" id="alertShopCount">4 Item</div>
+              </div>
+            </div>
+
+            <div class="alert-box btn-tap" onclick="switchSubTab('stock')">
+              <div class="alert-icon icon-box stock" id="alertStockIcon">
+                <svg class="app-icon" viewBox="0 0 24 24">
+                  <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+                  <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+                  <line x1="12" y1="22.08" x2="12" y2="12"/>
+                </svg>
+              </div>
+              <div class="alert-text">
+                <div class="alert-label">Stok Bahan</div>
+                <div class="alert-value" id="alertStockStatus">2 Menipis</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab Bar Berjejer ke Samping: Belanjaan | Stok Bahan | Agenda -->
+        <div class="sub-tabs">
+          <button class="sub-tab-btn btn-tap active" id="subtab-shop" onclick="switchSubTab('shop')">
+            <svg class="app-icon icon-sm" viewBox="0 0 24 24">
+              <circle cx="9" cy="21" r="1.4"/>
+              <circle cx="20" cy="21" r="1.4"/>
+              <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
+            </svg>
+            <span>Belanjaan</span>
+          </button>
+          <button class="sub-tab-btn btn-tap" id="subtab-stock" onclick="switchSubTab('stock')">
+            <svg class="app-icon icon-sm" viewBox="0 0 24 24">
+              <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/>
+              <path d="m3.3 7 8.7 5 8.7-5"/>
+              <path d="M12 22V12"/>
+            </svg>
+            <span>Stok Bahan</span>
+          </button>
+          <button class="sub-tab-btn btn-tap" id="subtab-agenda" onclick="switchSubTab('agenda')">
+            <svg class="app-icon icon-sm" viewBox="0 0 24 24">
+              <rect x="3" y="4" width="18" height="18" rx="3"/>
+              <line x1="16" y1="2" x2="16" y2="6"/>
+              <line x1="8" y1="2" x2="8" y2="6"/>
+              <line x1="3" y1="10" x2="21" y2="10"/>
+            </svg>
+            <span>Agenda</span>
+          </button>
+        </div>
+
+        <!-- Baris Filter Kategori Horizontal + Tombol Urutkan -->
+        <div class="filter-sort-bar">
+          <div class="chip-row" id="homeCategoryChips"></div>
+          <button class="sort-pill-btn btn-tap" onclick="openSortSheet('home')" title="Urutkan Berdasarkan">
+            <svg class="app-icon icon-xs" viewBox="0 0 24 24">
+              <line x1="4" y1="6" x2="14" y2="6"/>
+              <line x1="4" y1="12" x2="11" y2="12"/>
+              <line x1="4" y1="18" x2="8" y2="18"/>
+              <polyline points="15 15 18 18 21 15"/>
+              <line x1="18" y1="6" x2="18" y2="18"/>
+            </svg>
+            <span>Urutkan</span>
+          </button>
+        </div>
+
+        <!-- Daftar Kartu Utama -->
+        <div class="item-list" id="homeItemsContainer"></div>
+      </section>
+
+      <!-- ==================== 2. KALKULATOR LAYAR PENUH ==================== -->
+      <section id="view-calc" class="page-view calc-flex">
+        <div class="calc-header">
+          <div>
+            <h2 style="font-size:1.15rem;font-weight:800;">Kalkulator Belanja</h2>
+            <p style="font-size:0.75rem;color:var(--text-muted);">Hitung total & catat langsung ke daftar</p>
+          </div>
+          <button class="btn-tap" onclick="copyCalcValue()" style="padding:8px 13px;border-radius:14px;background:var(--bg-surface);border:1px solid var(--border-soft);font-size:0.75rem;font-weight:800;color:var(--text-main);display:flex;align-items:center;gap:5px;">
+            <svg class="app-icon icon-xs" viewBox="0 0 24 24">
+              <rect x="9" y="9" width="13" height="13" rx="2.5"/>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+            </svg>
+            <span>Salin</span>
+          </button>
+        </div>
+
+        <!-- Layar Kalkulator -->
+        <div class="card-surface calc-screen">
+          <div class="calc-top-bar">
+            <div style="display:flex;gap:6px;">
+              <button class="btn-tap" onclick="applyDiscount(10)" style="padding:5px 10px;border-radius:999px;background:var(--bg-surface-soft);color:var(--accent-text);font-size:0.72rem;font-weight:800;">-10%</button>
+              <button class="btn-tap" onclick="applyDiscount(20)" style="padding:5px 10px;border-radius:999px;background:var(--bg-surface-soft);color:var(--accent-text);font-size:0.72rem;font-weight:800;">-20%</button>
+            </div>
+            <button class="calc-send-btn btn-tap" onclick="openSendCalcSheet()">
+              <svg class="app-icon icon-xs" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="9"/>
+                <line x1="12" y1="8" x2="12" y2="16"/>
+                <line x1="8" y1="12" x2="16" y2="12"/>
+              </svg>
+              <span>Catat ke Belanjaan</span>
+            </button>
+          </div>
+
+          <div>
+            <div class="calc-expr" id="calcExpr">0</div>
+            <div class="calc-result" id="calcDisplay">0</div>
+          </div>
+        </div>
+
+        <!-- Keypad Kalkulator Penuh -->
+        <div class="calc-keypad">
+          <button class="key-btn clear btn-tap" onclick="calcClear()">AC</button>
+          <button class="key-btn op btn-tap" onclick="calcToggleSign()">+/-</button>
+          <button class="key-btn op btn-tap" onclick="calcPercent()">%</button>
+          <button class="key-btn op btn-tap" onclick="calcOperator('/')">÷</button>
+
+          <button class="key-btn btn-tap" onclick="calcDigit('7')">7</button>
+          <button class="key-btn btn-tap" onclick="calcDigit('8')">8</button>
+          <button class="key-btn btn-tap" onclick="calcDigit('9')">9</button>
+          <button class="key-btn op btn-tap" onclick="calcOperator('*')">×</button>
+
+          <button class="key-btn btn-tap" onclick="calcDigit('4')">4</button>
+          <button class="key-btn btn-tap" onclick="calcDigit('5')">5</button>
+          <button class="key-btn btn-tap" onclick="calcDigit('6')">6</button>
+          <button class="key-btn op btn-tap" onclick="calcOperator('-')">−</button>
+
+          <button class="key-btn btn-tap" onclick="calcDigit('1')">1</button>
+          <button class="key-btn btn-tap" onclick="calcDigit('2')">2</button>
+          <button class="key-btn btn-tap" onclick="calcDigit('3')">3</button>
+          <button class="key-btn op btn-tap" onclick="calcOperator('+')">+</button>
+
+          <button class="key-btn btn-tap" onclick="calcDigit('0')">0</button>
+          <button class="key-btn btn-tap" onclick="calcDot()">,</button>
+          <button class="key-btn btn-tap" onclick="calcBackspace()" title="Hapus Digit">
+            <svg class="app-icon" viewBox="0 0 24 24">
+              <path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/>
+              <line x1="18" y1="9" x2="12" y2="15"/>
+              <line x1="12" y1="9" x2="18" y2="15"/>
+            </svg>
+          </button>
+          <button class="key-btn eq btn-tap" onclick="calcEquals()">=</button>
+        </div>
+      </section>
+
+      <!-- ==================== 3. TITIPAN & PRIBADI ==================== -->
+      <section id="view-nitip" class="page-view">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;">
+          <div style="min-width:0;">
+            <h2 style="font-size:1.15rem;font-weight:800;">Titipan & Pribadi</h2>
+            <p style="font-size:0.75rem;color:var(--text-muted);">Pisahkan belanjaanmu & titipan teman</p>
+          </div>
+          <div style="display:flex;align-items:center;gap:7px;flex-shrink:0;">
+            <button class="profile-share-btn btn-tap" onclick="openShareSheet('nitip')" title="Bagikan Titipan">
+              <svg class="app-icon icon-sm" viewBox="0 0 24 24">
+                <circle cx="18" cy="5" r="3"/>
+                <circle cx="6" cy="12" r="3"/>
+                <circle cx="18" cy="19" r="3"/>
+                <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/>
+                <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+              </svg>
+            </button>
+            <button class="btn-tap" onclick="openNewNitipSheet()" style="padding:10px 15px;border-radius:999px;background:var(--accent);color:#fff;font-size:0.78rem;font-weight:800;display:flex;align-items:center;gap:5px;">
+              <svg class="app-icon icon-xs" viewBox="0 0 24 24">
+                <line x1="12" y1="5" x2="12" y2="19"/>
+                <line x1="5" y1="12" x2="19" y2="12"/>
+              </svg>
+              <span>Tambah</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Ringkasan Pribadi vs Titipan -->
+        <div class="nitip-summary-grid">
+          <div class="card-surface nitip-sum-card">
+            <div class="cat-icon-box icon-box" style="width:44px;height:44px;background:#fce7f3;color:#db2777;">
+              <svg class="app-icon" viewBox="0 0 24 24">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                <circle cx="12" cy="7" r="4"/>
+              </svg>
+            </div>
+            <div style="min-width:0;">
+              <div style="font-size:0.7rem;font-weight:700;color:var(--text-muted);">Belanja Pribadi</div>
+              <div id="nitipPersonalTotal" style="font-size:0.92rem;font-weight:800;">Rp 0</div>
+            </div>
+          </div>
+
+          <div class="card-surface nitip-sum-card">
+            <div class="cat-icon-box icon-box" style="width:44px;height:44px;background:#ede9fe;color:#7c3aed;">
+              <svg class="app-icon" viewBox="0 0 24 24">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                <circle cx="9" cy="7" r="4"/>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+              </svg>
+            </div>
+            <div style="min-width:0;">
+              <div style="font-size:0.7rem;font-weight:700;color:var(--text-muted);">Total Titipan</div>
+              <div id="nitipOthersTotal" style="font-size:0.92rem;font-weight:800;color:var(--accent-text);">Rp 0</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Filter Penitip + Urutkan -->
+        <div class="filter-sort-bar">
+          <div class="chip-row" id="nitipFilterChips"></div>
+          <button class="sort-pill-btn btn-tap" onclick="openSortSheet('nitip')">
+            <svg class="app-icon icon-xs" viewBox="0 0 24 24">
+              <line x1="4" y1="6" x2="14" y2="6"/>
+              <line x1="4" y1="12" x2="11" y2="12"/>
+              <line x1="4" y1="18" x2="8" y2="18"/>
+              <polyline points="15 15 18 18 21 15"/>
+              <line x1="18" y1="6" x2="18" y2="18"/>
+            </svg>
+            <span>Urutkan</span>
+          </button>
+        </div>
+
+        <!-- Daftar Kartu Penitip & Pribadi -->
+        <div class="item-list" id="nitipCardsContainer"></div>
+      </section>
+
+      <!-- ==================== 4. GRAFIK & RINGKASAN ==================== -->
+      <section id="view-stats" class="page-view">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+          <div>
+            <h2 style="font-size:1.15rem;font-weight:800;">Grafik & Ringkasan</h2>
+            <p style="font-size:0.75rem;color:var(--text-muted);">Visualisasi kategori belanja, stok, & titipan</p>
+          </div>
+          <button class="sort-pill-btn btn-tap" onclick="openShareSheet('stats')">
+            <svg class="app-icon icon-xs" viewBox="0 0 24 24">
+              <circle cx="18" cy="5" r="3"/>
+              <circle cx="6" cy="12" r="3"/>
+              <circle cx="18" cy="19" r="3"/>
+              <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/>
+              <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+            </svg>
+            <span>Share</span>
+          </button>
+        </div>
+
+        <!-- Diagram Donat Kategori Belanja -->
+        <div class="card-surface chart-card">
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <h3 style="font-size:0.95rem;font-weight:800;">Estimasi Belanja per Kategori</h3>
+            <span class="soft-badge" style="background:var(--accent-soft);color:var(--accent-text);" id="statsTotalBadge">Rp 0</span>
+          </div>
+          <div class="donut-wrap" id="categoryDonutArea"></div>
+        </div>
+
+        <!-- Grafik Batang Pribadi vs Titipan -->
+        <div class="card-surface chart-card">
+          <h3 style="font-size:0.95rem;font-weight:800;">Perbandingan Pribadi vs Titipan</h3>
+          <div id="nitipBarArea" style="display:flex;flex-direction:column;gap:12px;"></div>
+        </div>
+
+        <!-- Progres Item Terbeli & Kondisi Stok Dapur -->
+        <div class="nitip-summary-grid" style="margin-bottom:0;">
+          <div class="card-surface" style="padding:15px;display:flex;flex-direction:column;gap:8px;">
+            <div style="font-size:0.74rem;font-weight:800;color:var(--text-muted);">Progres Belanja</div>
+            <div id="shopProgressText" style="font-size:1.15rem;font-weight:800;color:var(--accent-text);">0%</div>
+            <div class="bar-track"><div id="shopProgressBar" class="bar-fill" style="width:0%;background:var(--accent);"></div></div>
+            <div id="shopProgressSub" style="font-size:0.7rem;color:var(--text-muted);">0 dari 0 item selesai</div>
+          </div>
+
+          <div class="card-surface" style="padding:15px;display:flex;flex-direction:column;gap:8px;">
+            <div style="font-size:0.74rem;font-weight:800;color:var(--text-muted);">Stok Dapur Aman</div>
+            <div id="stockHealthText" style="font-size:1.15rem;font-weight:800;color:#16a34a;">0%</div>
+            <div class="bar-track"><div id="stockHealthBar" class="bar-fill" style="width:0%;background:#16a34a;"></div></div>
+            <div id="stockHealthSub" style="font-size:0.7rem;color:var(--text-muted);">0 aman • 0 menipis</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 5. PENGATURAN ==================== -->
+      <section id="view-settings" class="page-view">
+        <div style="margin-bottom:12px;">
+          <h2 style="font-size:1.15rem;font-weight:800;">Pengaturan Tampilan</h2>
+          <p style="font-size:0.75rem;color:var(--text-muted);">Ubah gaya ikon, warna tema, tata letak & animasi ketuk</p>
+        </div>
+
+        <!-- 1. GAYA IKON APLIKASI (Mengubah seluruh ikon termasuk dock bawah) -->
+        <div class="card-surface settings-group">
+          <div class="settings-title-row">
+            <div class="settings-icon-wrap icon-box" style="background:#ede9fe;color:#7c3aed;">
+              <svg class="app-icon" viewBox="0 0 24 24">
+                <rect x="3" y="3" width="7" height="7" rx="2"/>
+                <rect x="14" y="3" width="7" height="7" rx="2"/>
+                <rect x="14" y="14" width="7" height="7" rx="2"/>
+                <rect x="3" y="14" width="7" height="7" rx="2"/>
+              </svg>
+            </div>
+            <div>
+              <h3 style="font-size:0.95rem;font-weight:800;">Gaya Ikon Aplikasi</h3>
+              <p style="font-size:0.72rem;color:var(--text-muted);">Mengubah seluruh ikon termasuk navigasi dock bawah</p>
+            </div>
+          </div>
+
+          <div class="opt-grid-2">
+            <button class="choice-tile btn-tap" id="istyle-pastel" onclick="setIconStyle('pastel')">
+              <div style="width:32px;height:32px;border-radius:11px;background:#fce7f3;color:#db2777;display:flex;align-items:center;justify-content:center;">
+                <svg class="app-icon icon-sm" style="stroke-width:2;fill:none;" viewBox="0 0 24 24">
+                  <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                </svg>
+              </div>
+              <span>Modern Pastel</span>
+            </button>
+
+            <button class="choice-tile btn-tap" id="istyle-sketch" onclick="setIconStyle('sketch')">
+              <div style="width:32px;height:32px;border-radius:11px;border:1.4px dashed currentColor;display:flex;align-items:center;justify-content:center;">
+                <svg class="app-icon icon-sm" style="stroke-width:1.4;fill:none;" viewBox="0 0 24 24">
+                  <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                </svg>
+              </div>
+              <span>Sketsa Tipis</span>
+            </button>
+
+            <button class="choice-tile btn-tap" id="istyle-bold" onclick="setIconStyle('bold')">
+              <div style="width:32px;height:32px;border-radius:11px;border:2px solid currentColor;display:flex;align-items:center;justify-content:center;">
+                <svg class="app-icon icon-sm" style="stroke-width:2.6;fill:none;" viewBox="0 0 24 24">
+                  <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                </svg>
+              </div>
+              <span>Tebal & Tegas</span>
+            </button>
+
+            <button class="choice-tile btn-tap" id="istyle-duotone" onclick="setIconStyle('duotone')">
+              <div style="width:32px;height:32px;border-radius:11px;background:var(--accent-soft);color:var(--accent);display:flex;align-items:center;justify-content:center;">
+                <svg class="app-icon icon-sm" style="stroke-width:1.9;fill:currentColor;fill-opacity:0.22;" viewBox="0 0 24 24">
+                  <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                </svg>
+              </div>
+              <span>Duotone Soft</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 2. WARNA & TEMA -->
+        <div class="card-surface settings-group">
+          <div class="settings-title-row">
+            <div class="settings-icon-wrap icon-box" style="background:#fce7f3;color:#db2777;">
+              <svg class="app-icon" viewBox="0 0 24 24">
+                <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.93 0 1.65-.75 1.65-1.69 0-.44-.18-.84-.44-1.12-.29-.29-.44-.65-.44-1.13a1.64 1.64 0 0 1 1.67-1.67h2c3.05 0 5.55-2.5 5.55-5.55C21.96 6.01 17.46 2 12 2Z"/>
+                <circle cx="8" cy="9.5" r="1.1"/>
+                <circle cx="13" cy="7.5" r="1.1"/>
+                <circle cx="16.5" cy="11.5" r="1.1"/>
+              </svg>
+            </div>
+            <div>
+              <h3 style="font-size:0.95rem;font-weight:800;">Warna & Tema Soft</h3>
+              <p style="font-size:0.72rem;color:var(--text-muted);">Mode Light Soft, Dark Soft, atau warna latar kustom</p>
+            </div>
+          </div>
+
+          <div class="opt-grid-3">
+            <button class="choice-tile btn-tap" id="mode-light" onclick="setThemeMode('light')">
+              <svg class="app-icon icon-sm" style="color:#f59e0b;" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="4.5"/>
+                <line x1="12" y1="2" x2="12" y2="4"/>
+                <line x1="12" y1="20" x2="12" y2="22"/>
+                <line x1="4.93" y1="4.93" x2="6.34" y2="6.34"/>
+                <line x1="17.66" y1="17.66" x2="19.07" y2="19.07"/>
+                <line x1="2" y1="12" x2="4" y2="12"/>
+                <line x1="20" y1="12" x2="22" y2="12"/>
+                <line x1="4.93" y1="19.07" x2="6.34" y2="17.66"/>
+                <line x1="17.66" y1="6.34" x2="19.07" y2="4.93"/>
+              </svg>
+              <span>Light Soft</span>
+            </button>
+            <button class="choice-tile btn-tap" id="mode-dark" onclick="setThemeMode('dark')">
+              <svg class="app-icon icon-sm" style="color:#8b5cf6;" viewBox="0 0 24 24">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+              </svg>
+              <span>Dark Soft</span>
+            </button>
+            <label class="choice-tile btn-tap" id="mode-custom" style="cursor:pointer;">
+              <svg class="app-icon icon-sm" style="color:#ec4899;" viewBox="0 0 24 24">
+                <path d="m2 22 1-1h3l9-9"/>
+                <path d="M3 21v-3l9-9"/>
+                <path d="m15 6 3.4-3.4a2.1 2.1 0 1 1 3 3L18 9l.4.4a2.1 2.1 0 1 1-3 3l-3.8-3.8a2.1 2.1 0 1 1 3-3l.4.4Z"/>
+              </svg>
+              <span>Custom</span>
+              <input type="color" id="customBgInput" value="#faf5ff" onchange="setCustomBgColor(this.value)" style="position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;">
+            </label>
+          </div>
+
+          <div>
+            <span class="field-label">Palet Warna Pastel</span>
+            <div class="opt-grid-5">
+              <button class="choice-tile btn-tap" id="pal-pink" onclick="setPalette('pink')">
+                <span class="swatch-circle" style="background:#e0528e;"></span>
+                <span style="font-size:0.67rem;">Blush</span>
+              </button>
+              <button class="choice-tile btn-tap" id="pal-lavender" onclick="setPalette('lavender')">
+                <span class="swatch-circle" style="background:#7c4dff;"></span>
+                <span style="font-size:0.67rem;">Lavender</span>
+              </button>
+              <button class="choice-tile btn-tap" id="pal-sage" onclick="setPalette('sage')">
+                <span class="swatch-circle" style="background:#18a572;"></span>
+                <span style="font-size:0.67rem;">Sage</span>
+              </button>
+              <button class="choice-tile btn-tap" id="pal-sky" onclick="setPalette('sky')">
+                <span class="swatch-circle" style="background:#0ea5e9;"></span>
+                <span style="font-size:0.67rem;">Sky</span>
+              </button>
+              <button class="choice-tile btn-tap" id="pal-peach" onclick="setPalette('peach')">
+                <span class="swatch-circle" style="background:#f27438;"></span>
+                <span style="font-size:0.67rem;">Peach</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. ANIMASI KETUK LAYAR -->
+        <div class="card-surface settings-group">
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <div class="settings-title-row">
+              <div class="settings-icon-wrap icon-box" style="background:#fef3c7;color:#d97706;">
+                <svg class="app-icon" viewBox="0 0 24 24">
+                  <path d="m12 3-1.91 5.81a2 2 0 0 1-1.28 1.28L3 12l5.81 1.91a2 2 0 0 1 1.28 1.28L12 21l1.91-5.81a2 2 0 0 1 1.28-1.28L21 12l-5.81-1.91a2 2 0 0 1-1.28-1.28L12 3Z"/>
+                </svg>
+              </div>
+              <div>
+                <h3 style="font-size:0.95rem;font-weight:800;">Animasi Ketuk (Tap Effect)</h3>
+                <p style="font-size:0.72rem;color:var(--text-muted);">Ketuk layar di mana saja untuk melihat efeknya</p>
+              </div>
+            </div>
+            <button class="btn-tap" id="tapToggleBtn" onclick="toggleTapEnabled()" style="padding:7px 14px;border-radius:999px;background:var(--accent);color:#fff;font-size:0.75rem;font-weight:800;">
+              Aktif
+            </button>
+          </div>
+
+          <!-- 1. Bentuk Efek -->
+          <div>
+            <span class="field-label">1. Bentuk Efek Ketuk</span>
+            <div class="opt-grid-2">
+              <button class="choice-tile btn-tap" id="shape-heart" onclick="setTapShape('heart')">
+                <svg class="app-icon icon-sm" viewBox="0 0 24 24">
+                  <path d="M12 20.5S3.5 15 3.5 8.8A4.7 4.7 0 0 1 8.2 4c1.7 0 3.2.9 3.8 2.2C12.6 4.9 14.1 4 15.8 4a4.7 4.7 0 0 1 4.7 4.8c0 6.2-8.5 11.7-8.5 11.7Z"/>
+                </svg>
+                <span>Hati (Sketsa)</span>
+              </button>
+              <button class="choice-tile btn-tap" id="shape-petal" onclick="setTapShape('petal')">
+                <svg class="app-icon icon-sm" viewBox="0 0 24 24">
+                  <path d="M12 3C7.5 7.5 6.5 13.5 12 20.5C17.5 13.5 16.5 7.5 12 3Z"/>
+                </svg>
+                <span>Kelopak Bunga (Sketsa)</span>
+              </button>
+              <button class="choice-tile btn-tap" id="shape-emoji" onclick="setTapShape('emoji')">
+                <span style="font-size:1.15rem;line-height:1;">🌸🍓✨</span>
+                <span>Emoji</span>
+              </button>
+              <button class="choice-tile btn-tap" id="shape-text" onclick="setTapShape('text')">
+                <svg class="app-icon icon-sm" viewBox="0 0 24 24">
+                  <polyline points="4 7 4 4 20 4 20 7"/>
+                  <line x1="9" y1="20" x2="15" y2="20"/>
+                  <line x1="12" y1="4" x2="12" y2="20"/>
+                </svg>
+                <span>Teks Custom</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Panel Input Emoji -->
+          <div class="custom-input-panel" id="tapEmojiPanel" style="display:none;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span class="field-label" style="margin:0;">Deretan Emoji Pilihan</span>
+              <button class="btn-tap" onclick="fillPresetEmoji()" style="background:none;color:var(--accent-text);font-size:0.7rem;font-weight:800;text-decoration:underline;">Isi Contoh</button>
+            </div>
+            <input type="text" id="tapEmojiInput" class="soft-input" oninput="setTapEmojiValue(this.value)" placeholder="🌸 ✨ 🍓 💖 🌷 🦋">
+          </div>
+
+          <!-- Panel Input Teks Custom -->
+          <div class="custom-input-panel" id="tapTextPanel" style="display:none;">
+            <div>
+              <span class="field-label">Mode Teks</span>
+              <div class="opt-grid-2">
+                <button class="choice-tile btn-tap" id="tmode-word" onclick="setTapTextMode('word')">
+                  <span>Per Kata / Acak</span>
+                </button>
+                <button class="choice-tile btn-tap" id="tmode-sentence" onclick="setTapTextMode('sentence')">
+                  <span>Kalimat Utuh</span>
+                </button>
+              </div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+                <span class="field-label" style="margin:0;">Tulis Teks atau Kalimat Panjang</span>
+                <button class="btn-tap" onclick="fillPresetTapText()" style="background:none;color:var(--accent-text);font-size:0.7rem;font-weight:800;text-decoration:underline;">Isi Contoh</button>
+              </div>
+              <textarea id="tapCustomTextarea" class="soft-textarea" rows="2" oninput="setTapCustomValue(this.value)" placeholder="Semangat belanja hemat hari ini! ✨"></textarea>
+            </div>
+          </div>
+
+          <!-- 2. Gaya Sebaran -->
+          <div>
+            <span class="field-label">2. Gaya Sebaran</span>
+            <div class="opt-grid-2">
+              <button class="choice-tile btn-tap" id="spread-scatter" onclick="setTapSpread('scatter')">
+                <span>✨ Bertabur Banyak</span>
+              </button>
+              <button class="choice-tile btn-tap" id="spread-single" onclick="setTapSpread('single')">
+                <span>🎈 Hanya Satu</span>
+              </button>
+              <button class="choice-tile btn-tap" id="spread-fountain" onclick="setTapSpread('fountain')">
+                <span>⛲ Air Mancur</span>
+              </button>
+              <button class="choice-tile btn-tap" id="spread-ring" onclick="setTapSpread('ring')">
+                <span>💫 Melingkar</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 3. Warna Efek Ketuk -->
+          <div>
+            <span class="field-label">3. Warna Efek Ketuk</span>
+            <div class="opt-grid-3">
+              <button class="choice-tile btn-tap" id="tcolor-colorful" onclick="setTapColorMode('colorful')">
+                <span class="swatch-circle" style="background:linear-gradient(135deg,#ec4899,#8b5cf6,#f59e0b);"></span>
+                <span>Warna-Warni Pastel</span>
+              </button>
+              <button class="choice-tile btn-tap" id="tcolor-mono" onclick="setTapColorMode('mono')">
+                <span class="swatch-circle" style="background:linear-gradient(135deg,#18181b,#d4d4d8);"></span>
+                <span>Hitam Putih</span>
+              </button>
+              <label class="choice-tile btn-tap" id="tcolor-custom" style="cursor:pointer;">
+                <span class="swatch-circle" id="tapCustomColorSwatch" style="background:#e0528e;"></span>
+                <span>Warna Custom</span>
+                <input type="color" id="tapCustomColorInput" value="#e0528e" onchange="setTapCustomColor(this.value)" style="position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;">
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. TATA LETAK, GAYA HURUF & UKURAN TEKS -->
+        <div class="card-surface settings-group">
+          <div class="settings-title-row">
+            <div class="settings-icon-wrap icon-box" style="background:#dcfce7;color:#16a34a;">
+              <svg class="app-icon" viewBox="0 0 24 24">
+                <polyline points="4 7 4 4 20 4 20 7"/>
+                <line x1="9" y1="20" x2="15" y2="20"/>
+                <line x1="12" y1="4" x2="12" y2="20"/>
+              </svg>
+            </div>
+            <div>
+              <h3 style="font-size:0.95rem;font-weight:800;">Tata Letak & Gaya Huruf</h3>
+              <p style="font-size:0.72rem;color:var(--text-muted);">Atur kerapatan kartu, ukuran & jenis huruf</p>
+            </div>
+          </div>
+
+          <div>
+            <span class="field-label">Tata Letak Kartu</span>
+            <div class="opt-grid-2">
+              <button class="choice-tile btn-tap" id="lay-full" onclick="setLayoutStyle('full')">Kartu Penuh</button>
+              <button class="choice-tile btn-tap" id="lay-compact" onclick="setLayoutStyle('compact')">Ringkas Rapi</button>
+            </div>
+          </div>
+
+          <div>
+            <span class="field-label">Ukuran Teks</span>
+            <div class="opt-grid-3">
+              <button class="choice-tile btn-tap" id="size-sm" onclick="setTextSize('sm')">Kecil</button>
+              <button class="choice-tile btn-tap" id="size-md" onclick="setTextSize('md')">Sedang</button>
+              <button class="choice-tile btn-tap" id="size-lg" onclick="setTextSize('lg')">Besar</button>
+            </div>
+          </div>
+
+          <div>
+            <span class="field-label">Gaya Huruf</span>
+            <div class="opt-grid-3">
+              <button class="choice-tile btn-tap" id="font-rounded" onclick="setFontStyle('rounded')">Bulat Lembut</button>
+              <button class="choice-tile btn-tap" id="font-modern" onclick="setFontStyle('modern')">Modern Rapi</button>
+              <button class="choice-tile btn-tap" id="font-classic" onclick="setFontStyle('classic')">Klasik Elegan</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tombol Reset -->
+        <button class="btn-tap" onclick="openSheet('sheet-reset')" style="width:100%;padding:15px;border-radius:20px;background:rgba(225,29,72,0.09);color:#e11d48;border:1.5px solid rgba(225,29,72,0.22);font-size:0.84rem;font-weight:800;display:flex;align-items:center;justify-content:center;gap:8px;">
+          <svg class="app-icon icon-sm" viewBox="0 0 24 24">
+            <polyline points="1 4 1 10 7 10"/>
+            <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>
+          </svg>
+          <span>Reset Pengaturan & Data Awal</span>
+        </button>
+      </section>
+
+    </main>
+
+    <!-- ==================== TOMBOL TAMBAH MELAYANG BUNGA ==================== -->
+    <button class="fab-flower btn-tap" id="fabAddBtn" onclick="openContextualAdd()" title="Tambah Baru">
+      <svg class="flower-bg" viewBox="0 0 100 100">
+        <path d="M50 4 C57 4, 62 12, 69 10 C76 8, 84 15, 83 22 C82 29, 91 34, 93 41 C95 48, 89 55, 92 62 C95 69, 90 77, 83 79 C76 81, 74 90, 67 93 C60 96, 53 90, 46 93 C39 96, 32 91, 27 85 C22 79, 13 78, 10 71 C7 64, 13 56, 10 49 C7 42, 12 33, 19 30 C26 27, 27 18, 34 14 C41 10, 43 4, 50 4 Z"/>
+      </svg>
+      <svg class="app-icon plus-icon" viewBox="0 0 24 24">
+        <line x1="12" y1="5" x2="12" y2="19"/>
+        <line x1="5" y1="12" x2="19" y2="12"/>
+      </svg>
+    </button>
+
+    <!-- ==================== CAPSULE BOTTOM NAVIGATION (DOCK) ==================== -->
+    <nav class="bottom-nav-capsule">
+      <button class="nav-pill-btn btn-tap active" id="nav-home" onclick="navigate('home')">
+        <svg class="app-icon icon-lg" viewBox="0 0 24 24">
+          <path d="M3 10.5 12 3l9 7.5V20a2 2 0 0 1-2 2h-4v-6a3 3 0 0 0-6 0v6H5a2 2 0 0 1-2-2v-9.5Z"/>
+        </svg>
+        <span class="nav-text">Beranda</span>
+      </button>
+
+      <button class="nav-pill-btn btn-tap" id="nav-calc" onclick="navigate('calc')">
+        <svg class="app-icon icon-lg" viewBox="0 0 24 24">
+          <rect x="4" y="2" width="16" height="20" rx="3.5"/>
+          <line x1="8" y1="6.5" x2="16" y2="6.5"/>
+          <line x1="8.5" y1="11" x2="8.51" y2="11"/>
+          <line x1="12" y1="11" x2="12.01" y2="11"/>
+          <line x1="15.5" y1="11" x2="15.51" y2="11"/>
+          <line x1="8.5" y1="14.5" x2="8.51" y2="14.5"/>
+          <line x1="12" y1="14.5" x2="12.01" y2="14.5"/>
+          <line x1="8.5" y1="18" x2="8.51" y2="18"/>
+          <line x1="12" y1="18" x2="12.01" y2="18"/>
+          <line x1="15.5" y1="14.5" x2="15.5" y2="18"/>
+        </svg>
+        <span class="nav-text">Kalkulator</span>
+      </button>
+
+      <button class="nav-pill-btn btn-tap" id="nav-nitip" onclick="navigate('nitip')">
+        <svg class="app-icon icon-lg" viewBox="0 0 24 24">
+          <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
+        </svg>
+        <span class="nav-text">Titipan</span>
+      </button>
+
+      <button class="nav-pill-btn btn-tap" id="nav-stats" onclick="navigate('stats')">
+        <svg class="app-icon icon-lg" viewBox="0 0 24 24">
+          <path d="M3 20h18"/>
+          <rect x="4.5" y="12" width="3.5" height="8" rx="1"/>
+          <rect x="10.25" y="7" width="3.5" height="13" rx="1"/>
+          <rect x="16" y="4" width="3.5" height="16" rx="1"/>
+        </svg>
+        <span class="nav-text">Grafik</span>
+      </button>
+
+      <button class="nav-pill-btn btn-tap" id="nav-settings" onclick="navigate('settings')">
+        <svg class="app-icon icon-lg" viewBox="0 0 24 24">
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          <circle cx="12" cy="12" r="3"/>
+        </svg>
+        <span class="nav-text">Pengaturan</span>
+      </button>
+    </nav>
+
+    <!-- ==================== OVERLAY MODAL KUSTOM LEMBUT ==================== -->
+    <div class="modal-overlay" id="modalOverlay" onclick="closeSheets(event)">
+
+      <!-- 1. Sheet Edit Profil -->
+      <div class="modal-sheet" id="sheet-profile" onclick="event.stopPropagation()">
+        <div class="modal-head">
+          <h3>Edit Profil Kamu</h3>
+          <button class="close-circle-btn btn-tap" onclick="closeSheets()">✕</button>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:10px;">
+          <img id="editAvatarPreview" class="avatar-img" style="width:76px;height:76px;" src="" alt="Preview">
+          <label class="btn-tap" style="padding:8px 16px;border-radius:999px;background:var(--accent-soft);color:var(--accent-text);font-size:0.78rem;font-weight:800;cursor:pointer;">
+            Unggah Foto dari Galeri
+            <input type="file" accept="image/*" style="display:none;" onchange="handlePhotoUpload(event)">
+          </label>
+        </div>
+        <div>
+          <span class="field-label">Atau Pilih Avatar Ilustrasi</span>
+          <div class="opt-grid-5" id="avatarPresetGrid"></div>
+        </div>
+        <div>
+          <span class="field-label">Nama Tampilan</span>
+          <input type="text" id="inputProfName" class="soft-input" placeholder="Nama kamu">
+        </div>
+        <div>
+          <span class="field-label">Subjudul Singkat</span>
+          <input type="text" id="inputProfBio" class="soft-input" placeholder="Catatan singkat">
+        </div>
+        <button class="primary-submit-btn btn-tap" onclick="saveProfileChanges()">Simpan Profil</button>
+      </div>
+
+      <!-- 2. Sheet Tambah Belanjaan -->
+      <div class="modal-sheet" id="sheet-shop" onclick="event.stopPropagation()">
+        <div class="modal-head">
+          <h3>Tambah Daftar Belanja</h3>
+          <button class="close-circle-btn btn-tap" onclick="closeSheets()">✕</button>
+        </div>
+        <div>
+          <span class="field-label">Nama Barang</span>
+          <input type="text" id="inShopName" class="soft-input" placeholder="Misal: Tepung Terigu Segitiga">
+        </div>
+        <div>
+          <span class="field-label">Pilih Kategori</span>
+          <div class="opt-grid-2" id="shopCatSelector"></div>
+        </div>
+        <div class="opt-grid-2">
+          <div>
+            <span class="field-label">Jumlah / Takaran</span>
+            <input type="text" id="inShopQty" class="soft-input" placeholder="2 kg">
+          </div>
+          <div>
+            <span class="field-label">Estimasi Harga (Rp)</span>
+            <input type="number" id="inShopPrice" class="soft-input" placeholder="28000">
+          </div>
+        </div>
+        <button class="primary-submit-btn btn-tap" onclick="addShopItem()">Simpan ke Belanjaan</button>
+      </div>
+
+      <!-- 3. Sheet Tambah Stok Bahan -->
+      <div class="modal-sheet" id="sheet-stock" onclick="event.stopPropagation()">
+        <div class="modal-head">
+          <h3>Tambah Stok Bahan</h3>
+          <button class="close-circle-btn btn-tap" onclick="closeSheets()">✕</button>
+        </div>
+        <div>
+          <span class="field-label">Nama Bahan</span>
+          <input type="text" id="inStockName" class="soft-input" placeholder="Misal: Wortel, Plastik Klip, Gula">
+        </div>
+        <div>
+          <span class="field-label">Pilih Kategori</span>
+          <div class="opt-grid-2" id="stockCatSelector"></div>
+        </div>
+        <div class="opt-grid-2">
+          <div>
+            <span class="field-label">Sisa Jumlah</span>
+            <input type="number" id="inStockCount" class="soft-input" value="1" min="0">
+          </div>
+          <div>
+            <span class="field-label">Satuan</span>
+            <input type="text" id="inStockUnit" class="soft-input" placeholder="kg / pack / buah">
+          </div>
+        </div>
+        <button class="primary-submit-btn btn-tap" onclick="addStockItem()">Simpan Stok Bahan</button>
+      </div>
+
+      <!-- 4. Sheet Tambah Agenda -->
+      <div class="modal-sheet" id="sheet-agenda" onclick="event.stopPropagation()">
+        <div class="modal-head">
+          <h3>Buat Agenda Belanja</h3>
+          <button class="close-circle-btn btn-tap" onclick="closeSheets()">✕</button>
+        </div>
+        <div>
+          <span class="field-label">Judul Agenda</span>
+          <input type="text" id="inAgendaTitle" class="soft-input" placeholder="Misal: Belanja Bahan Kue Akhir Pekan">
+        </div>
+        <div>
+          <span class="field-label">Pilih Kategori</span>
+          <div class="opt-grid-2" id="agendaCatSelector"></div>
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <span class="field-label" style="margin:0;">Tanggal Rencana</span>
+            <span id="chosenDateBadge" style="font-size:0.75rem;font-weight:800;color:var(--accent-text);">Hari Ini</span>
+          </div>
+          <div class="cal-box">
+            <div class="cal-nav">
+              <button class="btn-tap close-circle-btn" style="width:28px;height:28px;" onclick="shiftCalMonth(-1)">‹</button>
+              <span id="calMonthLabel" style="font-size:0.8rem;font-weight:800;">November 2026</span>
+              <button class="btn-tap close-circle-btn" style="width:28px;height:28px;" onclick="shiftCalMonth(1)">›</button>
+            </div>
+            <div class="cal-grid" style="margin-bottom:4px;">
+              <div class="cal-day-name">Min</div><div class="cal-day-name">Sen</div><div class="cal-day-name">Sel</div>
+              <div class="cal-day-name">Rab</div><div class="cal-day-name">Kam</div><div class="cal-day-name">Jum</div><div class="cal-day-name">Sab</div>
+            </div>
+            <div class="cal-grid" id="calDaysContainer"></div>
+          </div>
+        </div>
+        <div>
+          <span class="field-label">Daftar Item Rencana (Pisahkan dengan koma)</span>
+          <input type="text" id="inAgendaItems" class="soft-input" placeholder="Tepung maizena, Mentega, Plastik mika">
+        </div>
+        <button class="primary-submit-btn btn-tap" onclick="addAgendaItem()">Simpan Agenda</button>
+      </div>
+
+      <!-- 5. Sheet Tambah Titipan / Pribadi -->
+      <div class="modal-sheet" id="sheet-nitip" onclick="event.stopPropagation()">
+        <div class="modal-head">
+          <h3>Tambah Titipan / Pribadi</h3>
+          <button class="close-circle-btn btn-tap" onclick="closeSheets()">✕</button>
+        </div>
+        <div>
+          <span class="field-label">Pilih Jenis Catatan</span>
+          <div class="opt-grid-2">
+            <button class="choice-tile btn-tap selected" id="ntype-titipan" onclick="selectNitipRecordType('titipan')">
+              <span>Titipan Orang</span>
+            </button>
+            <button class="choice-tile btn-tap" id="ntype-personal" onclick="selectNitipRecordType('personal')">
+              <span>Belanja Pribadi</span>
+            </button>
+          </div>
+        </div>
+        <div id="nitipPersonField">
+          <span class="field-label">Nama Penitip</span>
+          <input type="text" id="inNitipPerson" class="soft-input" placeholder="Misal: Ibu, Mbak Rina, Hana">
+        </div>
+        <div>
+          <span class="field-label">Nama Barang</span>
+          <input type="text" id="inNitipItem" class="soft-input" placeholder="Misal: Gula Aren Bubuk">
+        </div>
+        <div>
+          <span class="field-label">Harga (Rp)</span>
+          <input type="number" id="inNitipPrice" class="soft-input" placeholder="18000">
+        </div>
+        <button class="primary-submit-btn btn-tap" onclick="saveNitipRecord()">Simpan Catatan</button>
+      </div>
+
+      <!-- 6. Sheet Tambah Barang ke Penitip Tertentu -->
+      <div class="modal-sheet" id="sheet-nitip-sub" onclick="event.stopPropagation()">
+        <div class="modal-head">
+          <h3 id="nitipSubModalTitle">Tambah Barang Titipan</h3>
+          <button class="close-circle-btn btn-tap" onclick="closeSheets()">✕</button>
+        </div>
+        <div>
+          <span class="field-label">Nama Barang</span>
+          <input type="text" id="inNitipSubName" class="soft-input" placeholder="Misal: Teh Tarik Sachet">
+        </div>
+        <div>
+          <span class="field-label">Harga (Rp)</span>
+          <input type="number" id="inNitipSubPrice" class="soft-input" placeholder="15000">
+        </div>
+        <button class="primary-submit-btn btn-tap" onclick="saveNitipSubItem()">Tambahkan Barang</button>
+      </div>
+
+      <!-- 7. Sheet Kirim Hasil Kalkulator ke Belanjaan -->
+      <div class="modal-sheet" id="sheet-calc-send" onclick="event.stopPropagation()">
+        <div class="modal-head">
+          <h3>Catat ke Daftar Belanja</h3>
+          <button class="close-circle-btn btn-tap" onclick="closeSheets()">✕</button>
+        </div>
+        <div style="background:var(--bg-surface-soft);padding:14px;border-radius:18px;text-align:center;">
+          <div style="font-size:0.74rem;font-weight:700;color:var(--text-muted);">Total dari Kalkulator</div>
+          <div id="calcSendNominal" style="font-size:1.65rem;font-weight:800;color:var(--accent-text);margin-top:2px;">Rp 0</div>
+        </div>
+        <div>
+          <span class="field-label">Nama Belanjaan</span>
+          <input type="text" id="inCalcSendTitle" class="soft-input" placeholder="Misal: Belanja Sayur & Bumbu Harian">
+        </div>
+        <button class="primary-submit-btn btn-tap" onclick="confirmSendCalc()">Simpan ke Belanjaan</button>
+      </div>
+
+      <!-- 8. Sheet Urutkan Berdasarkan -->
+      <div class="modal-sheet" id="sheet-sort" onclick="event.stopPropagation()">
+        <div class="modal-head">
+          <h3 id="sortSheetTitle">Urutkan Berdasarkan</h3>
+          <button class="close-circle-btn btn-tap" onclick="closeSheets()">✕</button>
+        </div>
+        <div id="sortOptionsList" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </div>
+
+      <!-- 9. Sheet Share / Bagikan -->
+      <div class="modal-sheet" id="sheet-share" onclick="event.stopPropagation()">
+        <div class="modal-head">
+          <h3>Bagikan Daftar</h3>
+          <button class="close-circle-btn btn-tap" onclick="closeSheets()">✕</button>
+        </div>
+        <div class="chip-row" id="shareTabChips" style="margin-bottom:0;"></div>
+        <div class="share-preview-box" id="sharePreviewText"></div>
+        <div class="opt-grid-2">
+          <button class="btn-tap" onclick="copyShareText()" style="padding:13px;border-radius:16px;background:var(--bg-surface-soft);color:var(--text-main);font-weight:800;font-size:0.82rem;display:flex;align-items:center;justify-content:center;gap:6px;">
+            <svg class="app-icon icon-xs" viewBox="0 0 24 24">
+              <rect x="9" y="9" width="13" height="13" rx="2"/>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+            </svg>
+            <span>Salin Teks</span>
+          </button>
+          <button class="btn-tap" onclick="nativeOrWaShare()" style="padding:13px;border-radius:16px;background:var(--accent);color:#fff;font-weight:800;font-size:0.82rem;display:flex;align-items:center;justify-content:center;gap:6px;">
+            <svg class="app-icon icon-xs" viewBox="0 0 24 24">
+              <circle cx="18" cy="5" r="3"/>
+              <circle cx="6" cy="12" r="3"/>
+              <circle cx="18" cy="19" r="3"/>
+              <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/>
+              <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+            </svg>
+            <span>Kirim / WA</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 10. Sheet Konfirmasi Reset -->
+      <div class="modal-sheet" id="sheet-reset" onclick="event.stopPropagation()">
+        <div style="text-align:center;padding:8px 0;">
+          <div class="icon-box" style="width:52px;height:52px;border-radius:50%;background:rgba(225,29,72,0.1);color:#e11d48;display:flex;align-items:center;justify-content:center;margin:0 auto 10px auto;">
+            <svg class="app-icon" viewBox="0 0 24 24">
+              <polyline points="1 4 1 10 7 10"/>
+              <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>
+            </svg>
+          </div>
+          <h3 style="font-size:1.05rem;font-weight:800;margin-bottom:6px;">Reset Semua Data & Tampilan?</h3>
+          <p style="font-size:0.78rem;color:var(--text-muted);line-height:1.45;">Semua daftar belanja, stok bahan, titipan, dan pengaturan tema akan kembali ke pengaturan awal.</p>
+        </div>
+        <div class="opt-grid-2">
+          <button class="btn-tap" onclick="closeSheets()" style="padding:13px;border-radius:16px;background:var(--bg-surface-soft);color:var(--text-main);font-weight:800;font-size:0.84rem;">Batal</button>
+          <button class="btn-tap" onclick="resetAppData()" style="padding:13px;border-radius:16px;background:#e11d48;color:#fff;font-weight:800;font-size:0.84rem;">Ya, Reset</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    // ==================== DATA & STATE APLIKASI ====================
+    const STORE_KEY = 'belanjaku_modern_v4';
+
+    function makeAvatarSvg(bg, hair, shirt, expression) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+        <rect width="100" height="100" rx="50" fill="${bg}"/>
+        <circle cx="50" cy="40" r="22" fill="${hair}"/>
+        <path d="M22 92 C22 70, 78 70, 78 92 Z" fill="${shirt}"/>
+        <circle cx="50" cy="43" r="16" fill="#fde2d2"/>
+        <path d="M34 38 C36 26, 64 26, 66 38 C60 32, 40 32, 34 38 Z" fill="${hair}"/>
+        <circle cx="44" cy="43" r="2.2" fill="#2d2235"/>
+        <circle cx="56" cy="43" r="2.2" fill="#2d2235"/>
+        <circle cx="40" cy="47" r="2.8" fill="#f9a8d4" opacity="0.7"/>
+        <circle cx="60" cy="47" r="2.8" fill="#f9a8d4" opacity="0.7"/>
+        ${expression === 'smile'
+          ? '<path d="M45 49 Q50 54 55 49" stroke="#2d2235" stroke-width="2.2" fill="none" stroke-linecap="round"/>'
+          : '<circle cx="50" cy="50" r="2.5" fill="#e11d48"/>'}
+      </svg>`;
+      return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+    }
+
+    const AVATAR_PRESETS = [
+      makeAvatarSvg('#fce7f3', '#3b2846', '#f472b6', 'smile'),
+      makeAvatarSvg('#ede9fe', '#4c1d95', '#a78bfa', 'smile'),
+      makeAvatarSvg('#dcfce7', '#1e3a2f', '#34d399', 'smile'),
+      makeAvatarSvg('#e0f2fe', '#1e293b', '#38bdf8', 'cute'),
+      makeAvatarSvg('#ffedd5', '#5c2d16', '#fb923c', 'smile')
+    ];
+
+    const CATEGORIES = [
+      {
+        id: 'Dapur & Bumbu',
+        label: 'Dapur & Bumbu',
+        bg: '#ede9fe',
+        color: '#7c3aed',
+        icon: '<path d="M12 2v3"/><path d="M8 3v2.5"/><path d="M16 3v2.5"/><path d="M4 11h16a1 1 0 0 1 1 1v2a7 7 0 0 1-7 7h-4a7 7 0 0 1-7-7v-2a1 1 0 0 1 1-1Z"/>'
+      },
+      {
+        id: 'Sayur & Segar',
+        label: 'Sayur & Segar',
+        bg: '#dcfce7',
+        color: '#16a34a',
+        icon: '<path d="M2.27 21.7s9.87-3.5 12.73-6.36a4.5 4.5 0 0 0-6.36-6.37C5.77 11.84 2.27 21.7 2.27 21.7z"/><path d="M15.42 15.42 22 8.85"/><path d="M15 2v5h5"/>'
+      },
+      {
+        id: 'Plastik & Kemasan',
+        label: 'Plastik & Kemasan',
+        bg: '#e0f2fe',
+        color: '#0284c7',
+        icon: '<path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>'
+      },
+      {
+        id: 'Lainnya',
+        label: 'Lainnya',
+        bg: '#ffedd5',
+        color: '#ea580c',
+        icon: '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>'
+      }
+    ];
+
+    const DEFAULT_STATE = {
+      profile: {
+        name: 'Kak Nadia Putri',
+        bio: 'Stok dapur aman, hati pun tenang 🌿',
+        avatar: AVATAR_PRESETS[0]
+      },
+      shoppingList: [
+        { id: 'sh1', name: 'Beras Pandan Wangi', category: 'Dapur & Bumbu', qty: '5 kg', price: 74000, checked: false },
+        { id: 'sh2', name: 'Wortel Segar & Brokoli', category: 'Sayur & Segar', qty: '1 kg', price: 22000, checked: false },
+        { id: 'sh3', name: 'Telur Ayam Negeri', category: 'Dapur & Bumbu', qty: '1 kg', price: 28000, checked: true },
+        { id: 'sh4', name: 'Plastik Klip & Ziplock', category: 'Plastik & Kemasan', qty: '2 pack', price: 18000, checked: false }
+      ],
+      stockList: [
+        { id: 'st1', name: 'Tepung Terigu', category: 'Dapur & Bumbu', count: 1, unit: 'kg' },
+        { id: 'st2', name: 'Plastik Kemasan', category: 'Plastik & Kemasan', count: 0, unit: 'pack' },
+        { id: 'st3', name: 'Wortel Segar', category: 'Sayur & Segar', count: 4, unit: 'buah' },
+        { id: 'st4', name: 'Gula Pasir Putih', category: 'Dapur & Bumbu', count: 3, unit: 'kg' },
+        { id: 'st5', name: 'Minyak Goreng', category: 'Dapur & Bumbu', count: 1, unit: 'liter' }
+      ],
+      agendaList: [
+        {
+          id: 'ag1',
+          title: 'Belanja Mingguan Pasar Segar',
+          category: 'Sayur & Segar',
+          date: '2026-12-05',
+          items: [
+            { text: 'Wortel & Kentang 1 kg', done: false },
+            { text: 'Bayam & Kangkung segar', done: true },
+            { text: 'Ayam potong & Ikan kembung', done: false }
+          ]
+        },
+        {
+          id: 'ag2',
+          title: 'Restock Bahan Kue & Plastik',
+          category: 'Plastik & Kemasan',
+          date: '2026-12-12',
+          items: [
+            { text: 'Tepung terigu protein sedang', done: false },
+            { text: 'Plastik mika ukuran M (1 pack)', done: false }
+          ]
+        }
+      ],
+      personalItems: [
+        { id: 'pr1', name: 'Sunscreen SPF 50 PA++++', price: 65000 },
+        { id: 'pr2', name: 'Kopi Susu Gula Aren', price: 24000 }
+      ],
+      titipanGroups: [
+        {
+          id: 'tg1',
+          person: 'Ibu',
+          paid: false,
+          items: [
+            { id: 'ti1', name: 'Garam Dapur Beryodium 2 bks', price: 6000 },
+            { id: 'ti2', name: 'Kecap Manis Botol Sedang', price: 14500 }
+          ]
+        },
+        {
+          id: 'tg2',
+          person: 'Mbak Rina',
+          paid: true,
+          items: [
+            { id: 'ti3', name: 'Tisu Wajah Lembut 250s', price: 12000 }
+          ]
+        }
+      ],
+      settings: {
+        iconStyle: 'pastel',      // 'pastel' | 'sketch' | 'bold' | 'duotone'
+        mode: 'light',            // 'light' | 'dark' | 'custom'
+        customBg: '#faf5ff',
+        palette: 'pink',          // 'pink' | 'lavender' | 'sage' | 'sky' | 'peach'
+        layoutStyle: 'full',      // 'full' | 'compact'
+        textSize: 'md',           // 'sm' | 'md' | 'lg'
+        fontStyle: 'rounded',     // 'rounded' | 'modern' | 'classic'
+        tapEnabled: true,
+        tapShape: 'heart',        // 'heart' | 'petal' | 'emoji' | 'text'
+        tapEmojiText: '🌸 ✨ 🍓 💖 🌷 🦋',
+        tapTextMode: 'word',      // 'word' | 'sentence'
+        tapCustomText: 'Semangat belanja hemat hari ini! ✨',
+        tapSpread: 'scatter',     // 'scatter' | 'single' | 'fountain' | 'ring'
+        tapColorMode: 'colorful', // 'colorful' | 'mono' | 'custom'
+        tapCustomColor: '#e0528e'
+      }
+    };
+
+    let state = loadState();
+    let activePage = 'home';
+    let activeSubTab = 'shop';
+    let activeHomeCat = 'Semua';
+    let activeNitipFilter = 'Semua';
+    let selectedModalCat = 'Dapur & Bumbu';
+    let selectedNitipType = 'titipan';
+    let targetNitipGroupId = null;
+
+    let sortState = {
+      shop: 'newest',
+      stock: 'lowest',
+      agenda: 'nearest',
+      nitip: 'newest'
+    };
+
+    const SORT_OPTIONS = {
+      shop: [
+        { id: 'newest', label: 'Terbaru Ditambahkan' },
+        { id: 'unchecked', label: 'Belum Dibeli Dulu' },
+        { id: 'name_asc', label: 'Nama Barang (A – Z)' },
+        { id: 'price_desc', label: 'Harga Tertinggi' },
+        { id: 'price_asc', label: 'Harga Terendah' }
+      ],
+      stock: [
+        { id: 'lowest', label: 'Stok Paling Sedikit / Habis Dulu' },
+        { id: 'highest', label: 'Stok Paling Banyak' },
+        { id: 'name_asc', label: 'Nama Bahan (A – Z)' }
+      ],
+      agenda: [
+        { id: 'nearest', label: 'Tanggal Terdekat' },
+        { id: 'latest', label: 'Tanggal Terjauh' },
+        { id: 'name_asc', label: 'Judul Agenda (A – Z)' }
+      ],
+      nitip: [
+        { id: 'newest', label: 'Terbaru Ditambahkan' },
+        { id: 'unpaid', label: 'Belum Lunas Dulu' },
+        { id: 'amount_desc', label: 'Nominal Terbesar' },
+        { id: 'name_asc', label: 'Nama Penitip (A – Z)' }
+      ]
+    };
+
+    let calYear = 2026;
+    let calMonth = 10;
+    let chosenIsoDate = '2026-12-01';
+
+    let calcCurrent = '0';
+    let calcPrev = null;
+    let calcOp = null;
+    let calcResetNext = false;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+        const parsed = JSON.parse(raw);
+        return {
+          ...JSON.parse(JSON.stringify(DEFAULT_STATE)),
+          ...parsed,
+          profile: { ...DEFAULT_STATE.profile, ...(parsed.profile || {}) },
+          settings: { ...DEFAULT_STATE.settings, ...(parsed.settings || {}) }
+        };
+      } catch (e) {
+        return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function formatRp(num) {
+      const n = Math.round(Number(num) || 0);
+      return 'Rp ' + n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    }
+
+    function formatIndoDate(iso) {
+      if (!iso) return 'Segera';
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+      const parts = iso.split('-');
+      if (parts.length !== 3) return iso;
+      return `${parseInt(parts[2], 10)} ${months[parseInt(parts[1], 10) - 1]} ${parts[0]}`;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.remove('show'), 2100);
+    }
+
+    // ==================== PENERAPAN TEMA & PENGATURAN ====================
+    function applyAllSettings() {
+      const s = state.settings;
+      const body = document.body;
+      const html = document.documentElement;
+      const container = document.getElementById('appContainer');
+
+      body.className = '';
+      body.classList.add('palette-' + (s.palette || 'pink'));
+      body.classList.add('font-' + (s.fontStyle || 'rounded'));
+      body.classList.add('iconstyle-' + (s.iconStyle || 'pastel'));
+      if (s.layoutStyle === 'compact') body.classList.add('layout-compact');
+      if (s.mode === 'dark') body.classList.add('mode-dark');
+
+      if (s.mode === 'custom' && s.customBg) {
+        container.style.backgroundColor = s.customBg;
+      } else {
+        container.style.backgroundColor = '';
+      }
+
+      html.classList.remove('size-sm', 'size-md', 'size-lg');
+      html.classList.add('size-' + (s.textSize || 'md'));
+
+      ['pastel', 'sketch', 'bold', 'duotone'].forEach(ist => {
+        const btn = document.getElementById('istyle-' + ist);
+        if (btn) btn.classList.toggle('selected', (s.iconStyle || 'pastel') === ist);
+      });
+      ['light', 'dark', 'custom'].forEach(m => {
+        const btn = document.getElementById('mode-' + m);
+        if (btn) btn.classList.toggle('selected', s.mode === m);
+      });
+      ['pink', 'lavender', 'sage', 'sky', 'peach'].forEach(p => {
+        const btn = document.getElementById('pal-' + p);
+        if (btn) btn.classList.toggle('selected', s.palette === p);
+      });
+      ['full', 'compact'].forEach(ly => {
+        const btn = document.getElementById('lay-' + ly);
+        if (btn) btn.classList.toggle('selected', (s.layoutStyle || 'full') === ly);
+      });
+      ['sm', 'md', 'lg'].forEach(sz => {
+        const btn = document.getElementById('size-' + sz);
+        if (btn) btn.classList.toggle('selected', s.textSize === sz);
+      });
+      ['rounded', 'modern', 'classic'].forEach(f => {
+        const btn = document.getElementById('font-' + f);
+        if (btn) btn.classList.toggle('selected', s.fontStyle === f);
+      });
+
+      const toggleBtn = document.getElementById('tapToggleBtn');
+      if (toggleBtn) {
+        toggleBtn.textContent = s.tapEnabled ? 'Aktif' : 'Nonaktif';
+        toggleBtn.style.opacity = s.tapEnabled ? '1' : '0.55';
+      }
+      ['heart', 'petal', 'emoji', 'text'].forEach(sh => {
+        const btn = document.getElementById('shape-' + sh);
+        if (btn) btn.classList.toggle('selected', s.tapShape === sh);
+      });
+      const emojiPanel = document.getElementById('tapEmojiPanel');
+      if (emojiPanel) emojiPanel.style.display = s.tapShape === 'emoji' ? 'flex' : 'none';
+
+      const textPanel = document.getElementById('tapTextPanel');
+      if (textPanel) textPanel.style.display = s.tapShape === 'text' ? 'flex' : 'none';
+
+      const ei = document.getElementById('tapEmojiInput');
+      if (ei && document.activeElement !== ei) ei.value = s.tapEmojiText || '';
+
+      ['word', 'sentence'].forEach(tm => {
+        const btn = document.getElementById('tmode-' + tm);
+        if (btn) btn.classList.toggle('selected', s.tapTextMode === tm);
+      });
+      const ta = document.getElementById('tapCustomTextarea');
+      if (ta && document.activeElement !== ta) ta.value = s.tapCustomText || '';
+
+      ['scatter', 'single', 'fountain', 'ring'].forEach(sp => {
+        const btn = document.getElementById('spread-' + sp);
+        if (btn) btn.classList.toggle('selected', s.tapSpread === sp);
+      });
+      ['colorful', 'mono', 'custom'].forEach(cm => {
+        const btn = document.getElementById('tcolor-' + cm);
+        if (btn) btn.classList.toggle('selected', s.tapColorMode === cm);
+      });
+      const swatch = document.getElementById('tapCustomColorSwatch');
+      if (swatch) swatch.style.backgroundColor = s.tapCustomColor || '#e0528e';
+    }
+
+    function setIconStyle(ist) {
+      state.settings.iconStyle = ist;
+      saveState();
+      applyAllSettings();
+      const labelMap = { pastel: 'Modern Pastel', sketch: 'Sketsa Tipis', bold: 'Tebal & Tegas', duotone: 'Duotone Soft' };
+      showToast('Gaya ikon: ' + (labelMap[ist] || ist));
+    }
+    function setThemeMode(mode) { state.settings.mode = mode; saveState(); applyAllSettings(); }
+    function setCustomBgColor(hex) { state.settings.mode = 'custom'; state.settings.customBg = hex; saveState(); applyAllSettings(); }
+    function setPalette(pal) { state.settings.palette = pal; saveState(); applyAllSettings(); }
+    function setLayoutStyle(ly) { state.settings.layoutStyle = ly; saveState(); applyAllSettings(); }
+    function setTextSize(sz) { state.settings.textSize = sz; saveState(); applyAllSettings(); }
+    function setFontStyle(f) { state.settings.fontStyle = f; saveState(); applyAllSettings(); }
+    function toggleTapEnabled() {
+      state.settings.tapEnabled = !state.settings.tapEnabled;
+      saveState(); applyAllSettings();
+      showToast(state.settings.tapEnabled ? 'Animasi ketuk aktif' : 'Animasi ketuk nonaktif');
+    }
+    function setTapShape(sh) { state.settings.tapShape = sh; saveState(); applyAllSettings(); }
+    function setTapEmojiValue(val) { state.settings.tapEmojiText = val; saveState(); }
+    function fillPresetEmoji() {
+      const sample = '🌸 ✨ 🍓 💖 🌷 🦋';
+      state.settings.tapEmojiText = sample;
+      document.getElementById('tapEmojiInput').value = sample;
+      saveState();
+    }
+    function setTapTextMode(tm) { state.settings.tapTextMode = tm; saveState(); applyAllSettings(); }
+    function setTapCustomValue(val) { state.settings.tapCustomText = val; saveState(); }
+    function fillPresetTapText() {
+      const sample = 'Semangat belanja hemat hari ini! ✨';
+      state.settings.tapCustomText = sample;
+      document.getElementById('tapCustomTextarea').value = sample;
+      saveState();
+    }
+    function setTapSpread(sp) { state.settings.tapSpread = sp; saveState(); applyAllSettings(); }
+    function setTapColorMode(cm) { state.settings.tapColorMode = cm; saveState(); applyAllSettings(); }
+    function setTapCustomColor(hex) {
+      state.settings.tapColorMode = 'custom';
+      state.settings.tapCustomColor = hex;
+      saveState(); applyAllSettings();
+    }
+
+    // ==================== NAVIGASI ====================
+    function navigate(page) {
+      activePage = page;
+      document.querySelectorAll('.page-view').forEach(el => el.classList.remove('active'));
+      document.getElementById('view-' + page).classList.add('active');
+
+      document.querySelectorAll('.nav-pill-btn').forEach(btn => btn.classList.remove('active'));
+      document.getElementById('nav-' + page).classList.add('active');
+
+      const scrollArea = document.getElementById('mainScroll');
+      if (page === 'calc') {
+        scrollArea.classList.add('calc-mode');
+      } else {
+        scrollArea.classList.remove('calc-mode');
+        scrollArea.scrollTop = 0;
+      }
+
+      document.getElementById('fabAddBtn').style.display = page === 'home' ? 'flex' : 'none';
+
+      if (page === 'home') renderHome();
+      if (page === 'nitip') renderNitip();
+      if (page === 'stats') renderStats();
+      if (page === 'settings') applyAllSettings();
+    }
+
+    // ==================== URUTKAN BERDASARKAN ====================
+    function getSortLabel(key) {
+      const list = SORT_OPTIONS[key] || [];
+      const found = list.find(x => x.id === sortState[key]);
+      return found ? found.label : 'Terbaru';
+    }
+
+    function openSortSheet(context) {
+      const key = context === 'nitip' ? 'nitip' : activeSubTab;
+      const titleMap = {
+        shop: 'Urutkan Daftar Belanjaan',
+        stock: 'Urutkan Stok Bahan',
+        agenda: 'Urutkan Agenda Belanja',
+        nitip: 'Urutkan Daftar Titipan'
+      };
+      document.getElementById('sortSheetTitle').textContent = titleMap[key] || 'Urutkan Berdasarkan';
+      const opts = SORT_OPTIONS[key] || [];
+      document.getElementById('sortOptionsList').innerHTML = opts.map(o => `
+        <button type="button" class="choice-tile btn-tap ${sortState[key] === o.id ? 'selected' : ''}" onclick="applySortChoice('${key}', '${o.id}')" style="flex-direction:row;justify-content:space-between;padding:13px 15px;font-size:0.82rem;">
+          <span>${o.label}</span>
+          <span>${sortState[key] === o.id ? '✓' : ''}</span>
+        </button>
+      `).join('');
+      openSheet('sheet-sort');
+    }
+
+    function applySortChoice(key, sortId) {
+      sortState[key] = sortId;
+      closeSheets();
+      if (key === 'nitip') renderNitip();
+      else renderHome();
+      showToast('Diurutkan: ' + getSortLabel(key));
+    }
+
+    // ==================== SHARE / BAGIKAN ====================
+    let activeShareMode = 'shop';
+
+    function openShareSheet(source) {
+      const tabsEl = document.getElementById('shareTabChips');
+      let modes = [];
+      if (source === 'nitip') {
+        modes = [
+          { id: 'nitip_all', label: 'Semua Titipan' },
+          { id: 'nitip_unpaid', label: 'Belum Lunas' },
+          { id: 'personal', label: 'Belanja Pribadi' }
+        ];
+        activeShareMode = activeNitipFilter !== 'Semua' && activeNitipFilter !== 'Pribadi' ? 'nitip_person' : 'nitip_all';
+        if (activeShareMode === 'nitip_person') {
+          modes.unshift({ id: 'nitip_person', label: 'Titipan ' + activeNitipFilter });
+        }
+      } else if (source === 'stats') {
+        modes = [
+          { id: 'stats', label: 'Laporan Ringkasan' },
+          { id: 'shop', label: 'Daftar Belanja' },
+          { id: 'stock', label: 'Stok Menipis' }
+        ];
+        activeShareMode = 'stats';
+      } else {
+        modes = [
+          { id: 'shop', label: 'Daftar Belanja' },
+          { id: 'stock', label: 'Stok Bahan' },
+          { id: 'agenda', label: 'Agenda Belanja' }
+        ];
+        activeShareMode = activeSubTab;
+      }
+
+      tabsEl.innerHTML = modes.map(m => `
+        <button type="button" class="chip-btn btn-tap ${activeShareMode === m.id ? 'active' : ''}" onclick="selectShareMode('${m.id}')">${m.label}</button>
+      `).join('');
+
+      document.getElementById('sharePreviewText').textContent = buildShareMessage(activeShareMode);
+      openSheet('sheet-share');
+    }
+
+    function selectShareMode(modeId) {
+      activeShareMode = modeId;
+      document.querySelectorAll('#shareTabChips .chip-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('onclick').includes(`'${modeId}'`));
+      });
+      document.getElementById('sharePreviewText').textContent = buildShareMessage(modeId);
+    }
+
+    function buildShareMessage(mode) {
+      const owner = state.profile.name || 'BelanjaKu';
+      if (mode === 'shop') {
+        if (!state.shoppingList.length) return `Daftar Belanja (${owner}) masih kosong.`;
+        let total = 0;
+        const lines = state.shoppingList.map((i, idx) => {
+          total += Number(i.price) || 0;
+          return `${idx + 1}. ${i.checked ? '[✓]' : '[ ]'} ${i.name} (${i.qty}) — ${formatRp(i.price)}`;
+        });
+        return `🛒 *Daftar Belanja — ${owner}*\n\n${lines.join('\n')}\n\n💰 Total Estimasi: *${formatRp(total)}*`;
+      }
+      if (mode === 'stock') {
+        const lines = state.stockList.map((s, idx) => {
+          const st = s.count === 0 ? 'HABIS' : (s.count === 1 ? 'MENIPIS' : 'Aman');
+          return `${idx + 1}. ${s.name}: sisa ${s.count} ${s.unit} (${st})`;
+        });
+        return `📦 *Laporan Stok Dapur — ${owner}*\n\n${lines.join('\n')}`;
+      }
+      if (mode === 'agenda') {
+        if (!state.agendaList.length) return `Belum ada agenda belanja mendatang.`;
+        const blocks = state.agendaList.map(ag => {
+          const subs = ag.items.map(it => `   • ${it.done ? '[✓]' : '[ ]'} ${it.text}`).join('\n');
+          return `📅 *${ag.title}* (${formatIndoDate(ag.date)})\n${subs}`;
+        });
+        return `🗓️ *Agenda Belanja — ${owner}*\n\n${blocks.join('\n\n')}`;
+      }
+      if (mode === 'nitip_person') {
+        const grp = state.titipanGroups.find(g => g.person === activeNitipFilter);
+        if (!grp) return buildShareMessage('nitip_all');
+        const sum = grp.items.reduce((a, b) => a + (Number(b.price) || 0), 0);
+        const rows = grp.items.map((it, i) => `${i + 1}. ${it.name} — ${formatRp(it.price)}`).join('\n');
+        return `🤝 *Rincian Titipan ${grp.person}*\nStatus: ${grp.paid ? 'LUNAS ✅' : 'Belum Lunas ⏳'}\n\n${rows}\n\nTotal: *${formatRp(sum)}*`;
+      }
+      if (mode === 'nitip_unpaid' || mode === 'nitip_all') {
+        const list = mode === 'nitip_unpaid' ? state.titipanGroups.filter(g => !g.paid) : state.titipanGroups;
+        if (!list.length) return `Tidak ada daftar titipan pada filter ini.`;
+        const blocks = list.map(g => {
+          const sum = g.items.reduce((a, b) => a + (Number(b.price) || 0), 0);
+          const rows = g.items.map(it => `   • ${it.name} (${formatRp(it.price)})`).join('\n');
+          return `👤 *${g.person}* [${g.paid ? 'Lunas' : 'Belum Lunas'}] — *${formatRp(sum)}*\n${rows}`;
+        });
+        return `🤝 *Daftar Titipan Belanja — ${owner}*\n\n${blocks.join('\n\n')}`;
+      }
+      if (mode === 'personal') {
+        const sum = state.personalItems.reduce((a, b) => a + (Number(b.price) || 0), 0);
+        const rows = state.personalItems.map((it, i) => `${i + 1}. ${it.name} — ${formatRp(it.price)}`).join('\n');
+        return `🛍️ *Belanja Pribadi — ${owner}*\n\n${rows}\n\nTotal: *${formatRp(sum)}*`;
+      }
+      const shopTotal = state.shoppingList.reduce((a, b) => a + (Number(b.price) || 0), 0);
+      const nitipTotal = state.titipanGroups.reduce((s, g) => s + g.items.reduce((a, b) => a + (Number(b.price) || 0), 0), 0);
+      const lowCount = state.stockList.filter(s => s.count <= 1).length;
+      return `📊 *Ringkasan BelanjaKu — ${owner}*\n\n• Estimasi Belanjaan: ${formatRp(shopTotal)} (${state.shoppingList.length} item)\n• Total Titipan Teman: ${formatRp(nitipTotal)}\n• Stok Menipis/Habis: ${lowCount} bahan`;
+    }
+
+    function copyShareText() {
+      const txt = document.getElementById('sharePreviewText').textContent;
+      const ta = document.createElement('textarea');
+      ta.value = txt;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      showToast('Teks berhasil disalin!');
+    }
+
+    function nativeOrWaShare() {
+      const txt = document.getElementById('sharePreviewText').textContent;
+      if (navigator.share) {
+        navigator.share({ title: 'BelanjaKu', text: txt }).catch(() => {});
+      } else {
+        window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank');
+      }
+    }
+
+    // ==================== GRAFIK & STATISTIK ====================
+    function renderStats() {
+      const catTotals = CATEGORIES.map(cat => {
+        const sum = state.shoppingList
+          .filter(i => i.category === cat.id)
+          .reduce((acc, i) => acc + (Number(i.price) || 0), 0);
+        return { ...cat, sum };
+      });
+      const grandTotal = catTotals.reduce((a, b) => a + b.sum, 0);
+      document.getElementById('statsTotalBadge').textContent = formatRp(grandTotal);
+
+      const radius = 44;
+      const circumference = 2 * Math.PI * radius;
+      let offset = 0;
+      const circles = grandTotal === 0
+        ? `<circle cx="62" cy="62" r="${radius}" fill="none" stroke="var(--bg-surface-soft)" stroke-width="18" />`
+        : catTotals.filter(c => c.sum > 0).map(c => {
+            const pct = c.sum / grandTotal;
+            const dash = pct * circumference;
+            const seg = `<circle cx="62" cy="62" r="${radius}" fill="none" stroke="${c.color}" stroke-width="18" stroke-dasharray="${dash} ${circumference}" stroke-dashoffset="${-offset}" stroke-linecap="round" transform="rotate(-90 62 62)" />`;
+            offset += dash;
+            return seg;
+          }).join('');
+
+      const legendHtml = catTotals.map(c => {
+        const pct = grandTotal > 0 ? Math.round((c.sum / grandTotal) * 100) : 0;
+        return `
+          <div class="legend-row">
+            <div style="display:flex;align-items:center;gap:6px;min-width:0;">
+              <span class="legend-dot" style="background:${c.color};"></span>
+              <span style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${c.label}</span>
+            </div>
+            <span style="font-weight:800;color:var(--text-muted);flex-shrink:0;">${pct}%</span>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('categoryDonutArea').innerHTML = `
+        <div class="donut-box">
+          <svg width="124" height="124" viewBox="0 0 124 124">${circles}</svg>
+          <div class="donut-center">
+            <span style="font-size:0.65rem;font-weight:700;color:var(--text-muted);">Total</span>
+            <span style="font-size:0.78rem;font-weight:800;">${state.shoppingList.length} Item</span>
+          </div>
+        </div>
+        <div class="legend-list">${legendHtml}</div>
+      `;
+
+      const pSum = state.personalItems.reduce((a, b) => a + (Number(b.price) || 0), 0);
+      const tSum = state.titipanGroups.reduce((s, g) => s + g.items.reduce((a, b) => a + (Number(b.price) || 0), 0), 0);
+      const maxBar = Math.max(pSum, tSum, 1);
+      document.getElementById('nitipBarArea').innerHTML = `
+        <div>
+          <div style="display:flex;justify-content:space-between;font-size:0.8rem;font-weight:800;margin-bottom:5px;">
+            <span>Belanja Pribadi</span>
+            <span>${formatRp(pSum)}</span>
+          </div>
+          <div class="bar-track"><div class="bar-fill" style="width:${Math.round((pSum / maxBar) * 100)}%;background:#ec4899;"></div></div>
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;font-size:0.8rem;font-weight:800;margin-bottom:5px;">
+            <span>Total Titipan Teman</span>
+            <span style="color:var(--accent-text);">${formatRp(tSum)}</span>
+          </div>
+          <div class="bar-track"><div class="bar-fill" style="width:${Math.round((tSum / maxBar) * 100)}%;background:var(--accent);"></div></div>
+        </div>
+      `;
+
+      const totalShop = state.shoppingList.length;
+      const doneShop = state.shoppingList.filter(i => i.checked).length;
+      const shopPct = totalShop > 0 ? Math.round((doneShop / totalShop) * 100) : 0;
+      document.getElementById('shopProgressText').textContent = shopPct + '%';
+      document.getElementById('shopProgressBar').style.width = shopPct + '%';
+      document.getElementById('shopProgressSub').textContent = `${doneShop} dari ${totalShop} item selesai`;
+
+      const totalStock = state.stockList.length;
+      const safeStock = state.stockList.filter(s => s.count > 1).length;
+      const stockPct = totalStock > 0 ? Math.round((safeStock / totalStock) * 100) : 0;
+      document.getElementById('stockHealthText').textContent = stockPct + '%';
+      document.getElementById('stockHealthBar').style.width = stockPct + '%';
+      document.getElementById('stockHealthSub').textContent = `${safeStock} aman • ${totalStock - safeStock} menipis`;
+    }
+
+    // ==================== RENDER BERANDA ====================
+    function renderProfileAndAlerts() {
+      document.getElementById('profileAvatar').src = state.profile.avatar;
+      document.getElementById('profileName').textContent = state.profile.name;
+      document.getElementById('profileBio').textContent = state.profile.bio;
+
+      const unbought = state.shoppingList.filter(i => !i.checked);
+      document.getElementById('alertShopCount').textContent = unbought.length > 0 ? `${unbought.length} Item Belum` : 'Selesai';
+
+      const lowStocks = state.stockList.filter(s => s.count <= 1);
+      const stockIconEl = document.getElementById('alertStockIcon');
+      if (lowStocks.length > 0) {
+        stockIconEl.style.background = '#fef3c7';
+        stockIconEl.style.color = '#d97706';
+        document.getElementById('alertStockStatus').textContent = `${lowStocks.length} Menipis/Habis`;
+      } else {
+        stockIconEl.style.background = '#dcfce7';
+        stockIconEl.style.color = '#16a34a';
+        document.getElementById('alertStockStatus').textContent = 'Stok Aman';
+      }
+    }
+
+    function switchSubTab(sub) {
+      activeSubTab = sub;
+      ['shop', 'stock', 'agenda'].forEach(t => {
+        document.getElementById('subtab-' + t).classList.toggle('active', t === sub);
+      });
+      renderHome();
+    }
+
+    function setHomeCatFilter(catId) {
+      activeHomeCat = catId;
+      renderHome();
+    }
+
+    function getCatMeta(catId) {
+      return CATEGORIES.find(c => c.id === catId) || CATEGORIES[0];
+    }
+
+    function renderHome() {
+      renderProfileAndAlerts();
+
+      const chipsEl = document.getElementById('homeCategoryChips');
+      const allCats = [{ id: 'Semua', label: 'Semua' }, ...CATEGORIES];
+      chipsEl.innerHTML = allCats.map(c => `
+        <button class="chip-btn btn-tap ${activeHomeCat === c.id ? 'active' : ''}" onclick="setHomeCatFilter('${c.id}')">${c.label}</button>
+      `).join('');
+
+      const container = document.getElementById('homeItemsContainer');
+
+      // 1. BELANJAAN (Tanpa tanggal & tanpa tombol edit)
+      if (activeSubTab === 'shop') {
+        let list = activeHomeCat === 'Semua'
+          ? [...state.shoppingList]
+          : state.shoppingList.filter(i => i.category === activeHomeCat);
+
+        const sMode = sortState.shop;
+        if (sMode === 'unchecked') list.sort((a, b) => Number(a.checked) - Number(b.checked));
+        else if (sMode === 'name_asc') list.sort((a, b) => a.name.localeCompare(b.name));
+        else if (sMode === 'price_desc') list.sort((a, b) => (Number(b.price) || 0) - (Number(a.price) || 0));
+        else if (sMode === 'price_asc') list.sort((a, b) => (Number(a.price) || 0) - (Number(b.price) || 0));
+
+        if (list.length === 0) {
+          container.innerHTML = `<div class="card-surface" style="padding:28px;text-align:center;color:var(--text-muted);font-size:0.82rem;">Belum ada daftar belanja pada kategori ini. Ketuk tombol <b>+</b> di kanan bawah!</div>`;
+          return;
+        }
+
+        container.innerHTML = list.map(item => {
+          const meta = getCatMeta(item.category);
+          return `
+            <div class="card-surface item-card ${item.checked ? 'checked-item' : ''}">
+              <div class="card-pastel-blob" style="background:${meta.bg};"></div>
+              <div class="cat-icon-box icon-box" style="background:${meta.bg};color:${meta.color};">
+                <svg class="app-icon icon-lg" viewBox="0 0 24 24">${meta.icon}</svg>
+              </div>
+              <div class="item-body">
+                <div class="item-title ${item.checked ? 'strike' : ''}">${item.name}</div>
+                <div class="badge-row">
+                  <span class="soft-badge" style="background:${meta.bg};color:${meta.color};">${formatRp(item.price)}</span>
+                  <span class="muted-badge">${item.qty || '1 pcs'} • ${item.category}</span>
+                </div>
+              </div>
+              <div class="card-actions">
+                <button class="check-square-btn btn-tap ${item.checked ? 'done' : ''}" onclick="toggleShopChecked('${item.id}')" title="Tandai Sudah Dibeli">
+                  <svg class="app-icon" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                </button>
+                <button class="action-mini-btn del btn-tap" onclick="deleteShopItem('${item.id}')" title="Hapus">
+                  <svg class="app-icon icon-sm" viewBox="0 0 24 24">
+                    <polyline points="3 6 5 6 21 6"/>
+                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                    <line x1="10" y1="11" x2="10" y2="17"/>
+                    <line x1="14" y1="11" x2="14" y2="17"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // 2. STOK BAHAN
+      else if (activeSubTab === 'stock') {
+        let list = activeHomeCat === 'Semua'
+          ? [...state.stockList]
+          : state.stockList.filter(i => i.category === activeHomeCat);
+
+        const sMode = sortState.stock;
+        if (sMode === 'lowest') list.sort((a, b) => a.count - b.count);
+        else if (sMode === 'highest') list.sort((a, b) => b.count - a.count);
+        else if (sMode === 'name_asc') list.sort((a, b) => a.name.localeCompare(b.name));
+
+        if (list.length === 0) {
+          container.innerHTML = `<div class="card-surface" style="padding:28px;text-align:center;color:var(--text-muted);font-size:0.82rem;">Belum ada data stok bahan. Ketuk tombol <b>+</b> untuk menambah!</div>`;
+          return;
+        }
+
+        container.innerHTML = list.map(st => {
+          const meta = getCatMeta(st.category);
+          let statusLabel = 'Aman';
+          let statusBg = '#dcfce7';
+          let statusColor = '#15803d';
+          if (st.count === 0) {
+            statusLabel = 'Habis';
+            statusBg = '#fee2e2';
+            statusColor = '#b91c1c';
+          } else if (st.count === 1) {
+            statusLabel = 'Menipis';
+            statusBg = '#fef3c7';
+            statusColor = '#b45309';
+          }
+
+          return `
+            <div class="card-surface item-card">
+              <div class="card-pastel-blob" style="background:${meta.bg};"></div>
+              <div class="cat-icon-box icon-box" style="background:${meta.bg};color:${meta.color};">
+                <svg class="app-icon icon-lg" viewBox="0 0 24 24">${meta.icon}</svg>
+              </div>
+              <div class="item-body">
+                <div class="item-title">${st.name}</div>
+                <div class="badge-row">
+                  <span class="soft-badge" style="background:${statusBg};color:${statusColor};">${statusLabel}</span>
+                  <span class="muted-badge">Sisa: ${st.count} ${st.unit}</span>
+                </div>
+              </div>
+              <div class="card-actions">
+                <div class="qty-stepper">
+                  <button class="step-btn btn-tap" onclick="changeStockQty('${st.id}', -1)" title="Kurangi">
+                    <svg class="app-icon icon-xs" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                  </button>
+                  <span class="step-val">${st.count}</span>
+                  <button class="step-btn plus btn-tap" onclick="changeStockQty('${st.id}', 1)" title="Tambah">
+                    <svg class="app-icon icon-xs" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                  </button>
+                </div>
+                <button class="action-mini-btn del btn-tap" onclick="deleteStockItem('${st.id}')" title="Hapus">
+                  <svg class="app-icon icon-sm" viewBox="0 0 24 24">
+                    <polyline points="3 6 5 6 21 6"/>
+                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                    <line x1="10" y1="11" x2="10" y2="17"/>
+                    <line x1="14" y1="11" x2="14" y2="17"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // 3. AGENDA TERSTRUKTUR
+      else if (activeSubTab === 'agenda') {
+        let list = activeHomeCat === 'Semua'
+          ? [...state.agendaList]
+          : state.agendaList.filter(a => a.category === activeHomeCat);
+
+        const sMode = sortState.agenda;
+        if (sMode === 'nearest') list.sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+        else if (sMode === 'latest') list.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+        else if (sMode === 'name_asc') list.sort((a, b) => a.title.localeCompare(b.title));
+
+        if (list.length === 0) {
+          container.innerHTML = `<div class="card-surface" style="padding:28px;text-align:center;color:var(--text-muted);font-size:0.82rem;">Belum ada agenda belanja mendatang. Ketuk tombol <b>+</b> di kanan bawah!</div>`;
+          return;
+        }
+
+        container.innerHTML = list.map(ag => {
+          const meta = getCatMeta(ag.category);
+          return `
+            <div class="card-surface agenda-card">
+              <div class="card-pastel-blob" style="background:${meta.bg};"></div>
+              <div class="agenda-header">
+                <div class="agenda-title-group">
+                  <div class="cat-icon-box icon-box" style="width:48px;height:48px;background:${meta.bg};color:${meta.color};">
+                    <svg class="app-icon" viewBox="0 0 24 24">
+                      <rect x="3" y="4" width="18" height="18" rx="3"/>
+                      <line x1="16" y1="2" x2="16" y2="6"/>
+                      <line x1="8" y1="2" x2="8" y2="6"/>
+                      <line x1="3" y1="10" x2="21" y2="10"/>
+                    </svg>
+                  </div>
+                  <div style="min-width:0;">
+                    <div class="badge-row" style="margin-top:0;margin-bottom:3px;">
+                      <span class="soft-badge" style="background:${meta.bg};color:${meta.color};">${formatIndoDate(ag.date)}</span>
+                      <span class="muted-badge">${ag.category}</span>
+                    </div>
+                    <div class="item-title">${ag.title}</div>
+                  </div>
+                </div>
+
+                <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+                  <button class="move-shop-btn btn-tap" onclick="moveAgendaToShopping('${ag.id}')" title="Pindahkan ke Belanjaan">
+                    <span>Belanjakan</span>
+                    <svg class="app-icon icon-xs" viewBox="0 0 24 24">
+                      <line x1="7" y1="17" x2="17" y2="7"/>
+                      <polyline points="7 7 17 7 17 17"/>
+                    </svg>
+                  </button>
+                  <button class="action-mini-btn del btn-tap" onclick="deleteAgenda('${ag.id}')" title="Hapus Agenda">
+                    <svg class="app-icon icon-sm" viewBox="0 0 24 24">
+                      <polyline points="3 6 5 6 21 6"/>
+                      <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <div class="agenda-checklist">
+                ${ag.items.map((sub, idx) => `
+                  <div class="agenda-subitem btn-tap" onclick="toggleAgendaSubItem('${ag.id}', ${idx})">
+                    <div class="agenda-sub-left">
+                      <span class="mini-check ${sub.done ? 'checked' : ''}">
+                        <svg class="app-icon icon-xs" style="stroke-width:2.5;" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                      </span>
+                      <span style="font-size:0.82rem;font-weight:700;${sub.done ? 'text-decoration:line-through;color:var(--text-muted);' : ''}">${sub.text}</span>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    // Aksi-aksi Beranda
+    function toggleShopChecked(id) {
+      const item = state.shoppingList.find(i => i.id === id);
+      if (item) { item.checked = !item.checked; saveState(); renderHome(); }
+    }
+    function deleteShopItem(id) {
+      state.shoppingList = state.shoppingList.filter(i => i.id !== id);
+      saveState(); renderHome(); showToast('Barang dihapus');
+    }
+    function changeStockQty(id, delta) {
+      const st = state.stockList.find(s => s.id === id);
+      if (st) { st.count = Math.max(0, st.count + delta); saveState(); renderHome(); }
+    }
+    function deleteStockItem(id) {
+      state.stockList = state.stockList.filter(s => s.id !== id);
+      saveState(); renderHome(); showToast('Stok bahan dihapus');
+    }
+    function toggleAgendaSubItem(agId, idx) {
+      const ag = state.agendaList.find(a => a.id === agId);
+      if (ag && ag.items[idx]) { ag.items[idx].done = !ag.items[idx].done; saveState(); renderHome(); }
+    }
+    function moveAgendaToShopping(agId) {
+      const ag = state.agendaList.find(a => a.id === agId);
+      if (!ag) return;
+      ag.items.slice().reverse().forEach((sub, i) => {
+        state.shoppingList.unshift({
+          id: 'sh_' + Date.now() + '_' + i,
+          name: sub.text,
+          category: ag.category,
+          qty: '1 pcs',
+          price: 0,
+          checked: false
+        });
+      });
+      saveState();
+      switchSubTab('shop');
+      showToast('Item agenda masuk ke Belanjaan');
+    }
+    function deleteAgenda(agId) {
+      state.agendaList = state.agendaList.filter(a => a.id !== agId);
+      saveState(); renderHome(); showToast('Agenda dihapus');
+    }
+
+    // ==================== KALKULATOR ====================
+    function updateCalcUI() {
+      const disp = document.getElementById('calcDisplay');
+      const expr = document.getElementById('calcExpr');
+      const numVal = parseFloat(calcCurrent);
+      if (!isNaN(numVal) && !calcCurrent.endsWith('.')) {
+        disp.textContent = numVal.toLocaleString('id-ID', { maximumFractionDigits: 8 });
+      } else {
+        disp.textContent = calcCurrent.replace('.', ',');
+      }
+
+      if (calcPrev !== null && calcOp) {
+        const opSymbol = { '+': '+', '-': '−', '*': '×', '/': '÷' }[calcOp] || calcOp;
+        expr.textContent = `${Number(calcPrev).toLocaleString('id-ID')} ${opSymbol}`;
+      } else {
+        expr.textContent = '0';
+      }
+    }
+
+    function calcDigit(d) {
+      if (calcResetNext) { calcCurrent = d; calcResetNext = false; }
+      else if (calcCurrent === '0') calcCurrent = d;
+      else if (calcCurrent.length < 14) calcCurrent += d;
+      updateCalcUI();
+    }
+    function calcDot() {
+      if (calcResetNext) { calcCurrent = '0.'; calcResetNext = false; }
+      else if (!calcCurrent.includes('.')) calcCurrent += '.';
+      updateCalcUI();
+    }
+    function calcClear() {
+      calcCurrent = '0'; calcPrev = null; calcOp = null; calcResetNext = false;
+      updateCalcUI();
+    }
+    function calcBackspace() {
+      if (calcResetNext) { calcCurrent = '0'; calcResetNext = false; }
+      else if (calcCurrent.length <= 1 || (calcCurrent.length === 2 && calcCurrent.startsWith('-'))) calcCurrent = '0';
+      else calcCurrent = calcCurrent.slice(0, -1);
+      updateCalcUI();
+    }
+    function calcToggleSign() {
+      if (calcCurrent === '0') return;
+      calcCurrent = calcCurrent.startsWith('-') ? calcCurrent.slice(1) : '-' + calcCurrent;
+      updateCalcUI();
+    }
+    function calcPercent() {
+      const val = parseFloat(calcCurrent) || 0;
+      calcCurrent = String(val / 100);
+      updateCalcUI();
+    }
+    function applyDiscount(pct) {
+      const val = parseFloat(calcCurrent) || 0;
+      if (val <= 0) return;
+      const res = Math.round(val * (1 - pct / 100));
+      document.getElementById('calcExpr').textContent = `${val.toLocaleString('id-ID')} − ${pct}%`;
+      calcCurrent = String(res);
+      calcResetNext = true;
+      document.getElementById('calcDisplay').textContent = res.toLocaleString('id-ID');
+    }
+    function calcOperator(op) {
+      if (calcPrev !== null && !calcResetNext) calcEquals();
+      calcPrev = parseFloat(calcCurrent);
+      calcOp = op;
+      calcResetNext = true;
+      updateCalcUI();
+    }
+    function calcEquals() {
+      if (calcPrev === null || !calcOp) return;
+      const a = calcPrev;
+      const b = parseFloat(calcCurrent);
+      let res = 0;
+      if (calcOp === '+') res = a + b;
+      else if (calcOp === '-') res = a - b;
+      else if (calcOp === '*') res = a * b;
+      else if (calcOp === '/') res = b === 0 ? 0 : a / b;
+
+      const opSymbol = { '+': '+', '-': '−', '*': '×', '/': '÷' }[calcOp];
+      document.getElementById('calcExpr').textContent = `${a.toLocaleString('id-ID')} ${opSymbol} ${b.toLocaleString('id-ID')} =`;
+      calcCurrent = String(Math.round(res * 1000000) / 1000000);
+      calcPrev = null; calcOp = null; calcResetNext = true;
+      document.getElementById('calcDisplay').textContent = Number(calcCurrent).toLocaleString('id-ID', { maximumFractionDigits: 8 });
+    }
+    function copyCalcValue() {
+      const val = document.getElementById('calcDisplay').textContent;
+      const temp = document.createElement('textarea');
+      temp.value = val;
+      document.body.appendChild(temp);
+      temp.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(temp);
+      showToast('Hasil disalin: ' + val);
+    }
+    function openSendCalcSheet() {
+      const val = Math.max(0, Math.round(parseFloat(calcCurrent) || 0));
+      document.getElementById('calcSendNominal').textContent = formatRp(val);
+      document.getElementById('inCalcSendTitle').value = '';
+      openSheet('sheet-calc-send');
+    }
+    function confirmSendCalc() {
+      const val = Math.max(0, Math.round(parseFloat(calcCurrent) || 0));
+      const title = document.getElementById('inCalcSendTitle').value.trim() || 'Belanja Harian';
+      state.shoppingList.unshift({
+        id: 'sh_' + Date.now(),
+        name: title,
+        category: 'Dapur & Bumbu',
+        qty: '1 paket',
+        price: val,
+        checked: false
+      });
+      saveState(); closeSheets(); navigate('home'); switchSubTab('shop');
+      showToast('Dicatat ke Belanjaan');
+    }
+
+    // ==================== TITIPAN & PRIBADI ====================
+    const AVATAR_TONES = [
+      { bg: '#fce7f3', color: '#be185d' },
+      { bg: '#ede9fe', color: '#6d28d9' },
+      { bg: '#dcfce7', color: '#15803d' },
+      { bg: '#e0f2fe', color: '#0369a1' },
+      { bg: '#ffedd5', color: '#c2410c' }
+    ];
+
+    function setNitipFilter(f) { activeNitipFilter = f; renderNitip(); }
+
+    function renderNitip() {
+      const pTotal = state.personalItems.reduce((s, i) => s + (Number(i.price) || 0), 0);
+      const tTotal = state.titipanGroups.reduce((s, g) => s + g.items.reduce((a, b) => a + (Number(b.price) || 0), 0), 0);
+
+      document.getElementById('nitipPersonalTotal').textContent = formatRp(pTotal);
+      document.getElementById('nitipOthersTotal').textContent = formatRp(tTotal);
+
+      const names = ['Semua', 'Pribadi', ...state.titipanGroups.map(g => g.person)];
+      document.getElementById('nitipFilterChips').innerHTML = names.map(n => `
+        <button class="chip-btn btn-tap ${activeNitipFilter === n ? 'active' : ''}" onclick="setNitipFilter('${n}')">${n}</button>
+      `).join('');
+
+      const container = document.getElementById('nitipCardsContainer');
+      let html = '';
+
+      if (activeNitipFilter === 'Semua' || activeNitipFilter === 'Pribadi') {
+        html += `
+          <div class="card-surface nitip-person-card">
+            <div class="person-header">
+              <div class="person-left">
+                <div class="initial-avatar icon-box" style="background:#fce7f3;color:#db2777;">
+                  <svg class="app-icon" viewBox="0 0 24 24">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                    <circle cx="12" cy="7" r="4"/>
+                  </svg>
+                </div>
+                <div>
+                  <div style="font-size:0.96rem;font-weight:800;">Belanja Pribadi Saya</div>
+                  <div style="font-size:0.78rem;font-weight:800;color:var(--accent-text);">${formatRp(pTotal)}</div>
+                </div>
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:7px;">
+              ${state.personalItems.length === 0 ? `<p style="font-size:0.76rem;color:var(--text-muted);">Belum ada barang pribadi.</p>` :
+                state.personalItems.map(pi => `
+                  <div class="titipan-item-row">
+                    <span style="font-weight:700;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${pi.name}</span>
+                    <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+                      <span style="font-weight:800;color:var(--accent-text);">${formatRp(pi.price)}</span>
+                      <button class="action-mini-btn del btn-tap" style="width:26px;height:26px;" onclick="deletePersonalItem('${pi.id}')">✕</button>
+                    </div>
+                  </div>
+                `).join('')
+              }
+            </div>
+            <button class="add-subitem-btn btn-tap" onclick="openNitipSubSheet('personal', 'Belanja Pribadi')">+ Tambah Barang Pribadi</button>
+          </div>
+        `;
+      }
+
+      let sortedGroups = [...state.titipanGroups];
+      const nMode = sortState.nitip;
+      if (nMode === 'unpaid') sortedGroups.sort((a, b) => Number(a.paid) - Number(b.paid));
+      else if (nMode === 'name_asc') sortedGroups.sort((a, b) => a.person.localeCompare(b.person));
+      else if (nMode === 'amount_desc') {
+        sortedGroups.sort((a, b) => {
+          const sa = a.items.reduce((x, y) => x + (Number(y.price) || 0), 0);
+          const sb = b.items.reduce((x, y) => x + (Number(y.price) || 0), 0);
+          return sb - sa;
+        });
+      }
+
+      sortedGroups.forEach((grp, idx) => {
+        if (activeNitipFilter !== 'Semua' && activeNitipFilter !== grp.person) return;
+        const tone = AVATAR_TONES[idx % AVATAR_TONES.length];
+        const sum = grp.items.reduce((s, i) => s + (Number(i.price) || 0), 0);
+        const initial = (grp.person || '?').charAt(0).toUpperCase();
+
+        html += `
+          <div class="card-surface nitip-person-card">
+            <div class="person-header">
+              <div class="person-left">
+                <div class="initial-avatar icon-box" style="background:${tone.bg};color:${tone.color};">${initial}</div>
+                <div style="min-width:0;">
+                  <div style="font-size:0.96rem;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Titipan ${grp.person}</div>
+                  <div style="font-size:0.78rem;font-weight:800;color:${tone.color};">${formatRp(sum)}</div>
+                </div>
+              </div>
+              <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+                <button class="status-pill-btn btn-tap ${grp.paid ? 'lunas' : 'belum'}" onclick="toggleTitipanPaid('${grp.id}')">
+                  ${grp.paid ? '✓ Lunas' : 'Belum Lunas'}
+                </button>
+                <button class="action-mini-btn del btn-tap" onclick="deleteTitipanGroup('${grp.id}')">
+                  <svg class="app-icon icon-sm" viewBox="0 0 24 24">
+                    <polyline points="3 6 5 6 21 6"/>
+                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:7px;">
+              ${grp.items.map(it => `
+                <div class="titipan-item-row">
+                  <span style="font-weight:700;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${it.name}</span>
+                  <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+                    <span style="font-weight:800;">${formatRp(it.price)}</span>
+                    <button class="action-mini-btn del btn-tap" style="width:26px;height:26px;" onclick="deleteTitipanSubItem('${grp.id}','${it.id}')">✕</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+
+            <button class="add-subitem-btn btn-tap" onclick="openNitipSubSheet('${grp.id}', '${grp.person}')">+ Tambah Barang Titipan</button>
+          </div>
+        `;
+      });
+
+      container.innerHTML = html;
+    }
+
+    function toggleTitipanPaid(gid) {
+      const g = state.titipanGroups.find(x => x.id === gid);
+      if (g) { g.paid = !g.paid; saveState(); renderNitip(); }
+    }
+    function deleteTitipanGroup(gid) {
+      state.titipanGroups = state.titipanGroups.filter(x => x.id !== gid);
+      saveState(); renderNitip(); showToast('Catatan penitip dihapus');
+    }
+    function deleteTitipanSubItem(gid, iid) {
+      const g = state.titipanGroups.find(x => x.id === gid);
+      if (g) { g.items = g.items.filter(x => x.id !== iid); saveState(); renderNitip(); }
+    }
+    function deletePersonalItem(pid) {
+      state.personalItems = state.personalItems.filter(x => x.id !== pid);
+      saveState(); renderNitip();
+    }
+
+    // ==================== MODAL & FORM HANDLERS ====================
+    function openSheet(id) {
+      const overlay = document.getElementById('modalOverlay');
+      overlay.classList.add('open');
+      document.querySelectorAll('.modal-sheet').forEach(s => s.classList.remove('open'));
+      document.getElementById(id).classList.add('open');
+    }
+
+    function closeSheets(e) {
+      if (e && e.target !== document.getElementById('modalOverlay')) return;
+      document.getElementById('modalOverlay').classList.remove('open');
+      document.querySelectorAll('.modal-sheet').forEach(s => s.classList.remove('open'));
+    }
+
+    function renderCatSelector(containerId) {
+      const el = document.getElementById(containerId);
+      el.innerHTML = CATEGORIES.map(c => `
+        <button type="button" class="choice-tile btn-tap ${selectedModalCat === c.id ? 'selected' : ''}" onclick="chooseModalCat('${containerId}', '${c.id}')">
+          <span>${c.label}</span>
+        </button>
+      `).join('');
+    }
+    function chooseModalCat(containerId, catId) {
+      selectedModalCat = catId;
+      renderCatSelector(containerId);
+    }
+
+    function openContextualAdd() {
+      selectedModalCat = 'Dapur & Bumbu';
+      if (activeSubTab === 'shop') {
+        document.getElementById('inShopName').value = '';
+        document.getElementById('inShopQty').value = '';
+        document.getElementById('inShopPrice').value = '';
+        renderCatSelector('shopCatSelector');
+        openSheet('sheet-shop');
+      } else if (activeSubTab === 'stock') {
+        document.getElementById('inStockName').value = '';
+        document.getElementById('inStockCount').value = '1';
+        document.getElementById('inStockUnit').value = '';
+        renderCatSelector('stockCatSelector');
+        openSheet('sheet-stock');
+      } else {
+        document.getElementById('inAgendaTitle').value = '';
+        document.getElementById('inAgendaItems').value = '';
+        renderCatSelector('agendaCatSelector');
+        initCustomCalendar();
+        openSheet('sheet-agenda');
+      }
+    }
+
+    function addShopItem() {
+      const name = document.getElementById('inShopName').value.trim();
+      if (!name) { showToast('Isi nama barang dulu ya'); return; }
+      const qty = document.getElementById('inShopQty').value.trim() || '1 pcs';
+      const price = Math.max(0, Number(document.getElementById('inShopPrice').value) || 0);
+      state.shoppingList.unshift({
+        id: 'sh_' + Date.now(),
+        name,
+        category: selectedModalCat,
+        qty,
+        price,
+        checked: false
+      });
+      saveState(); closeSheets(); renderHome();
+      showToast('Ditambahkan ke Belanjaan');
+    }
+
+    function addStockItem() {
+      const name = document.getElementById('inStockName').value.trim();
+      if (!name) { showToast('Isi nama bahan dulu ya'); return; }
+      const count = Math.max(0, parseInt(document.getElementById('inStockCount').value, 10) || 0);
+      const unit = document.getElementById('inStockUnit').value.trim() || 'pcs';
+      state.stockList.unshift({
+        id: 'st_' + Date.now(),
+        name,
+        category: selectedModalCat,
+        count,
+        unit
+      });
+      saveState(); closeSheets(); renderHome();
+      showToast('Stok bahan disimpan');
+    }
+
+    function initCustomCalendar() {
+      const now = new Date();
+      calYear = now.getFullYear();
+      calMonth = now.getMonth();
+      chosenIsoDate = `${calYear}-${String(calMonth + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+      renderCustomCalendar();
+    }
+    function shiftCalMonth(delta) {
+      calMonth += delta;
+      if (calMonth < 0) { calMonth = 11; calYear--; }
+      else if (calMonth > 11) { calMonth = 0; calYear++; }
+      renderCustomCalendar();
+    }
+    function pickCalDate(iso) {
+      chosenIsoDate = iso;
+      renderCustomCalendar();
+    }
+    function renderCustomCalendar() {
+      const monthNames = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+      document.getElementById('calMonthLabel').textContent = `${monthNames[calMonth]} ${calYear}`;
+      document.getElementById('chosenDateBadge').textContent = formatIndoDate(chosenIsoDate);
+
+      const firstDay = new Date(calYear, calMonth, 1).getDay();
+      const totalDays = new Date(calYear, calMonth + 1, 0).getDate();
+      let html = '';
+      for (let i = 0; i < firstDay; i++) html += '<div></div>';
+      for (let d = 1; d <= totalDays; d++) {
+        const iso = `${calYear}-${String(calMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        html += `<button type="button" class="cal-cell btn-tap ${iso === chosenIsoDate ? 'active' : ''}" onclick="pickCalDate('${iso}')">${d}</button>`;
+      }
+      document.getElementById('calDaysContainer').innerHTML = html;
+    }
+
+    function addAgendaItem() {
+      const title = document.getElementById('inAgendaTitle').value.trim();
+      if (!title) { showToast('Isi judul agenda dulu ya'); return; }
+      const rawItems = document.getElementById('inAgendaItems').value;
+      const items = rawItems.split(/[,;\n]+/).map(s => s.trim()).filter(Boolean).map(text => ({ text, done: false }));
+      if (items.length === 0) items.push({ text: title, done: false });
+
+      state.agendaList.unshift({
+        id: 'ag_' + Date.now(),
+        title,
+        category: selectedModalCat,
+        date: chosenIsoDate,
+        items
+      });
+      saveState(); closeSheets(); renderHome();
+      showToast('Agenda baru tersimpan');
+    }
+
+    let tempAvatarData = '';
+    function openProfileSheet() {
+      tempAvatarData = state.profile.avatar;
+      document.getElementById('editAvatarPreview').src = tempAvatarData;
+      document.getElementById('inputProfName').value = state.profile.name;
+      document.getElementById('inputProfBio').value = state.profile.bio;
+
+      document.getElementById('avatarPresetGrid').innerHTML = AVATAR_PRESETS.map((src, i) => `
+        <button type="button" class="btn-tap" onclick="selectPresetAvatar(${i})" style="background:transparent;padding:2px;">
+          <img src="${src}" style="width:46px;height:46px;border-radius:50%;border:2px solid var(--border-soft);" alt="Avatar">
+        </button>
+      `).join('');
+
+      openSheet('sheet-profile');
+    }
+    function selectPresetAvatar(idx) {
+      tempAvatarData = AVATAR_PRESETS[idx];
+      document.getElementById('editAvatarPreview').src = tempAvatarData;
+    }
+    function handlePhotoUpload(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        tempAvatarData = ev.target.result;
+        document.getElementById('editAvatarPreview').src = tempAvatarData;
+      };
+      reader.readAsDataURL(file);
+    }
+    function saveProfileChanges() {
+      const name = document.getElementById('inputProfName').value.trim();
+      const bio = document.getElementById('inputProfBio').value.trim();
+      if (name) state.profile.name = name;
+      if (bio) state.profile.bio = bio;
+      if (tempAvatarData) state.profile.avatar = tempAvatarData;
+      saveState(); closeSheets(); renderProfileAndAlerts();
+      showToast('Profil diperbarui');
+    }
+
+    function openNewNitipSheet() {
+      selectNitipRecordType('titipan');
+      document.getElementById('inNitipPerson').value = '';
+      document.getElementById('inNitipItem').value = '';
+      document.getElementById('inNitipPrice').value = '';
+      openSheet('sheet-nitip');
+    }
+    function selectNitipRecordType(type) {
+      selectedNitipType = type;
+      document.getElementById('ntype-titipan').classList.toggle('selected', type === 'titipan');
+      document.getElementById('ntype-personal').classList.toggle('selected', type === 'personal');
+      document.getElementById('nitipPersonField').style.display = type === 'titipan' ? 'block' : 'none';
+    }
+    function saveNitipRecord() {
+      const itemName = document.getElementById('inNitipItem').value.trim();
+      if (!itemName) { showToast('Isi nama barang dulu ya'); return; }
+      const price = Math.max(0, Number(document.getElementById('inNitipPrice').value) || 0);
+
+      if (selectedNitipType === 'personal') {
+        state.personalItems.unshift({ id: 'pr_' + Date.now(), name: itemName, price });
+      } else {
+        const person = document.getElementById('inNitipPerson').value.trim() || 'Teman';
+        const existing = state.titipanGroups.find(g => g.person.toLowerCase() === person.toLowerCase());
+        if (existing) {
+          existing.items.push({ id: 'ti_' + Date.now(), name: itemName, price });
+        } else {
+          state.titipanGroups.unshift({
+            id: 'tg_' + Date.now(),
+            person,
+            paid: false,
+            items: [{ id: 'ti_' + Date.now(), name: itemName, price }]
+          });
+        }
+      }
+      saveState(); closeSheets(); renderNitip();
+      showToast('Catatan tersimpan');
+    }
+
+    function openNitipSubSheet(groupId, titleLabel) {
+      targetNitipGroupId = groupId;
+      document.getElementById('nitipSubModalTitle').textContent = 'Tambah ke ' + titleLabel;
+      document.getElementById('inNitipSubName').value = '';
+      document.getElementById('inNitipSubPrice').value = '';
+      openSheet('sheet-nitip-sub');
+    }
+    function saveNitipSubItem() {
+      const name = document.getElementById('inNitipSubName').value.trim();
+      if (!name) { showToast('Isi nama barang dulu ya'); return; }
+      const price = Math.max(0, Number(document.getElementById('inNitipSubPrice').value) || 0);
+
+      if (targetNitipGroupId === 'personal') {
+        state.personalItems.unshift({ id: 'pr_' + Date.now(), name, price });
+      } else {
+        const grp = state.titipanGroups.find(g => g.id === targetNitipGroupId);
+        if (grp) grp.items.push({ id: 'ti_' + Date.now(), name, price });
+      }
+      saveState(); closeSheets(); renderNitip();
+      showToast('Barang ditambahkan');
+    }
+
+    function resetAppData() {
+      localStorage.removeItem(STORE_KEY);
+      state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      saveState(); applyAllSettings(); renderHome(); renderNitip(); closeSheets();
+      showToast('Aplikasi direset ke awal');
+    }
+
+    // ==================== ANIMASI KETUK INTERAKTIF ====================
+    const RAINBOW_COLORS = ['#ec4899', '#8b5cf6', '#0ea5e9', '#10b981', '#f59e0b', '#f43f5e'];
+
+    function pickTapColor(s) {
+      if (s.tapColorMode === 'mono') return Math.random() > 0.5 ? '#18181b' : '#71717a';
+      if (s.tapColorMode === 'custom') return s.tapCustomColor || '#e0528e';
+      return RAINBOW_COLORS[Math.floor(Math.random() * RAINBOW_COLORS.length)];
+    }
+
+    function pickTapPiece(s) {
+      if (s.tapShape === 'emoji') {
+        const rawE = (s.tapEmojiText || '🌸 ✨ 🍓 💖').trim();
+        const tokens = rawE.split(/[\s,]+/).filter(Boolean);
+        return tokens[Math.floor(Math.random() * tokens.length)] || '🌸';
+      }
+      const rawT = (s.tapCustomText || 'Semangat belanja hemat!').trim();
+      if (!rawT) return '✨';
+      if (s.tapTextMode === 'sentence') {
+        const parts = rawT.split(/[\n,]+/).map(x => x.trim()).filter(Boolean);
+        return parts[Math.floor(Math.random() * parts.length)] || rawT;
+      } else {
+        const words = rawT.split(/[\s,]+/).map(x => x.trim()).filter(Boolean);
+        return words[Math.floor(Math.random() * words.length)] || '✨';
+      }
+    }
+
+    function spawnTapAnimation(x, y) {
+      const s = state.settings;
+      if (!s.tapEnabled) return;
+
+      const spread = s.tapSpread || 'scatter';
+      const count = spread === 'single' ? 1 : (spread === 'ring' ? 8 : 6);
+
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement('div');
+        el.className = 'tap-particle';
+        const color = pickTapColor(s);
+
+        let dx1 = 0, dy1 = -25, dx2 = 0, dy2 = -70;
+        if (spread === 'scatter') {
+          const angle = (Math.PI * 2 * i) / count + (Math.random() * 0.5);
+          const dist = 36 + Math.random() * 44;
+          dx1 = Math.cos(angle) * (dist * 0.5);
+          dy1 = Math.sin(angle) * (dist * 0.5) - 12;
+          dx2 = Math.cos(angle) * dist;
+          dy2 = Math.sin(angle) * dist - 34;
+        } else if (spread === 'fountain') {
+          dx1 = (Math.random() - 0.5) * 36;
+          dy1 = -35 - Math.random() * 20;
+          dx2 = (Math.random() - 0.5) * 75;
+          dy2 = -85 - Math.random() * 35;
+        } else if (spread === 'ring') {
+          const angle = (Math.PI * 2 * i) / count;
+          dx1 = Math.cos(angle) * 28;
+          dy1 = Math.sin(angle) * 28;
+          dx2 = Math.cos(angle) * 56;
+          dy2 = Math.sin(angle) * 56;
+        }
+
+        el.style.setProperty('--x0', x + 'px');
+        el.style.setProperty('--y0', y + 'px');
+        el.style.setProperty('--x1', (x + dx1) + 'px');
+        el.style.setProperty('--y1', (y + dy1) + 'px');
+        el.style.setProperty('--x2', (x + dx2) + 'px');
+        el.style.setProperty('--y2', (y + dy2) + 'px');
+        el.style.setProperty('--r0', ((Math.random() - 0.5) * 20) + 'deg');
+        el.style.setProperty('--r1', ((Math.random() - 0.5) * 24) + 'deg');
+        el.style.setProperty('--r2', ((Math.random() - 0.5) * 40) + 'deg');
+        el.style.setProperty('--dur', (0.85 + Math.random() * 0.3) + 's');
+
+        if (s.tapShape === 'heart') {
+          el.innerHTML = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5S3.5 15 3.5 8.8A4.7 4.7 0 0 1 8.2 4c1.7 0 3.2.9 3.8 2.2C12.6 4.9 14.1 4 15.8 4a4.7 4.7 0 0 1 4.7 4.8c0 6.2-8.5 11.7-8.5 11.7Z"/><path d="M7.5 8.5c.3-1.1 1.2-1.8 2.2-1.8" stroke-dasharray="2 2"/></svg>`;
+        } else if (s.tapShape === 'petal') {
+          el.innerHTML = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3C7.5 7.5 6.5 13.5 12 20.5C17.5 13.5 16.5 7.5 12 3Z"/><path d="M12 7v10" stroke-dasharray="2 2"/></svg>`;
+        } else {
+          const piece = pickTapPiece(s);
+          el.textContent = piece;
+          el.style.color = color;
+          el.style.fontWeight = '800';
+          el.style.fontSize = s.tapShape === 'emoji' ? '1.3rem' : '0.82rem';
+          el.style.whiteSpace = 'nowrap';
+          if (s.tapShape === 'text') {
+            el.style.background = 'rgba(255,255,255,0.92)';
+            el.style.padding = '3px 10px';
+            el.style.borderRadius = '999px';
+            el.style.boxShadow = '0 4px 12px rgba(0,0,0,0.08)';
+          }
+        }
+
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 1200);
+      }
+    }
+
+    document.addEventListener('pointerdown', function(e) {
+      spawnTapAnimation(e.clientX, e.clientY);
+    }, { passive: true });
+
+    // ==================== INISIALISASI AWAL ====================
+    window.addEventListener('DOMContentLoaded', function() {
+      applyAllSettings();
+      renderHome();
+      renderNitip();
+      updateCalcUI();
+    });
+  </script>
+</body>
+</html>
